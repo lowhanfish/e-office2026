@@ -29,7 +29,6 @@ async def option(
     return result.scalars().all()
 
 
-
 @router.get("/read")
 async def read(
     skip : int = 0,

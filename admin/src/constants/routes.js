@@ -275,6 +275,11 @@ const routex = [
                         path:"/simpeg/master/data_source/master-ref-keudukan-hukum",
                         children : []
                     },
+                    {
+                        title : "Master Referensi Taspen",
+                        path:"/simpeg/master/data_source/master-ref-taspen",
+                        children : []
+                    },
                    
                 ]
             },
