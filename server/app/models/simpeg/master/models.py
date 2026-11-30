@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, Boolean, String, Boolean, Text, DateTime, CHAR, ForeignKey, Enum, SmallInteger
+from sqlalchemy import Column, Integer, Boolean, String, Boolean, Text, DateTime, CHAR, ForeignKey, Enum, SmallInteger, Float
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 import enum
@@ -78,6 +78,10 @@ class RefAsnJenisJabatan(Base):
     created_by = Column(String(50), index=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
+    # relationship
+    ref_jenjang_jabatan_rel = relationship("RefJenjangJabatan", back_populates="ref_asn_jenis_jabatan_rel", passive_deletes="all")
+
+
 class RefLevelKompetensiAsn(Base):
     __tablename__ = "ref_level_kompetensi_asn"
     id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
@@ -85,7 +89,11 @@ class RefLevelKompetensiAsn(Base):
     nama = Column(String(100), nullable=False)
     created_by = Column(String(50), index=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    
+
+    # relationship
+    ref_jenjang_jabatan_rel = relationship("RefJenjangJabatan", back_populates="ref_level_kompetensi_asn_rel", passive_deletes="all")
+
+
 class Esselon(Base):
     __tablename__ = "ref_esselon"
     id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
@@ -117,12 +125,16 @@ class SubUnitKerja(Base):
     created_by = Column(String(50), index=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
+    # relationship
+    ref_unor_rel = relationship("Unor", back_populates="ref_sub_unit_kerja_rel", passive_deletes="all")
+
+
 class Unor(Base):
     __tablename__ = "ref_unor"
     id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
     nama = Column(String(255), nullable=False)
     parent_id = Column(String(50), ForeignKey("ref_unor.id"), index=True, nullable=True, default=None)
-    sub_unit_kerja = Column(String(50), index=True, default=None)
+    sub_unit_kerja = Column(String(50), ForeignKey("ref_sub_unit_kerja.id", name="fk_unor_sub_unit_kerja"), index=True, default=None, comment="dari kolom id tabel ref_sub_unit_kerja")
     created_by = Column(String(50), index=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
@@ -138,6 +150,8 @@ class Unor(Base):
         "Unor",
         back_populates="parent"
     )
+    ref_sub_unit_kerja_rel = relationship("SubUnitKerja", back_populates="ref_unor_rel")
+
 
 class RumpunJabatanJF(Base):
     __tablename__ = "ref_rumpun_jabatan_jf"
@@ -186,6 +200,7 @@ class KelJabatan(Base):
     ref_instansi_rel = relationship("Instansi", back_populates="ref_kel_jabatan_rel")
 
     ref_jabatan_fungsional = relationship("RefJabatanFungsional", back_populates="ref_kel_jabatan_rel")
+    ref_sub_jabatan_rel = relationship("RefSubJabatan", back_populates="ref_kel_jabatan_rel", passive_deletes="all")
 
 
 class RefSubJabatan(Base):
@@ -197,6 +212,9 @@ class RefSubJabatan(Base):
     status = Column(Boolean, nullable=False, default=True)
     created_by = Column(String(50), index=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # relationship
+    ref_kel_jabatan_rel = relationship("KelJabatan", back_populates="ref_sub_jabatan_rel")
 
 
 class RefHukdis(Base):
@@ -273,6 +291,9 @@ class RefJenjangJabatanFungsional(Base): #jenjang untuk fungsional bukan struktu
 
 
 # jabatan_fungsional_id
+    ref_koefisien_rel = relationship("RefKoefisien", back_populates="ref_jenjang_jabatan_fungsional_rel", passive_deletes="all")
+
+
 class RefJabatanFungsional(Base):
     __tablename__ = "ref_jabatan_fungsional"
     id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
@@ -305,10 +326,14 @@ class RefJenjangJabatan(Base): #Fungsional tertentu dan Struktural
     id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
     kode = Column(String(2), index=True, nullable=False, unique=True)
     nama = Column(String(100), nullable=False)
-    asn_jenis_jabatan_id = Column(String(2), nullable=False)
-    level_kompetensi_jabatan = Column(String(2), nullable=False)
+    asn_jenis_jabatan_id = Column(String(2), ForeignKey("ref_asn_jenis_jabatan.kode", name="fk_jenjang_jabatan_asn_jenis"), index=True, nullable=False, comment="dari kolom kode tabel ref_asn_jenis_jabatan")
+    level_kompetensi_jabatan = Column(String(2), ForeignKey("ref_level_kompetensi_asn.kode", name="fk_jenjang_jabatan_level_kompetensi"), index=True, nullable=False, comment="dari kolom kode tabel ref_level_kompetensi_asn")
     created_by = Column(String(50), index=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # relationship
+    ref_asn_jenis_jabatan_rel = relationship("RefAsnJenisJabatan", back_populates="ref_jenjang_jabatan_rel")
+    ref_level_kompetensi_asn_rel = relationship("RefLevelKompetensiAsn", back_populates="ref_jenjang_jabatan_rel")
 
 
 class RefJabatanStruktural(Base):
@@ -340,12 +365,15 @@ class RefGolongan(Base):
 class RefDokumen(Base):
     __tablename__ = "ref_dokumen"
     id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
-    kode = Column(CHAR(10), nullable=False)
-    layanan_nama = Column(String(50), nullable=False)
-    document = Column(String(50), nullable=False)
-    file_type = Column(CHAR(5), nullable=False)
+    kode = Column(String(10), index=True, nullable=False, unique=True)
+    document = Column(String(150), nullable=False)
+    layanan_nama = Column(String(100), nullable=False)
+    file_type = Column(String(5), nullable=True)
+    link_proses = Column(String(255), nullable=True)
+    mandatory = Column(Boolean, nullable=True)
     created_by = Column(String(50), index=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
 
 class JenisInstansi(Base):
     __tablename__ = "jenis_instansi"
@@ -405,7 +433,7 @@ class RefKPPN(Base):
 class RumpunPendidikan(Base):
     __tablename__ = "ref_rumpun_pendidikan"
     id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
-    kode = Column(String(3), index=True, nullable=False)
+    kode = Column(String(3), index=True, nullable=False, unique=True)
     nama = Column(String(150), nullable=False)
     kode_cepat = Column(String(3), index=True, nullable=True)
     created_by = Column(String(50), index=True, nullable=False)
@@ -451,7 +479,7 @@ class RefLokasi(Base):
     kode = Column(String(50), index=True, nullable=False, unique=True)
     nama = Column(String(100), nullable=False)
     kanreg_id = Column(String(100), nullable=True)
-    ref_lokasi_id = Column(String(100), index=True, comment="kode lokasi induk dari tabel ini sendiri (Children-parents)")
+    ref_lokasi_id = Column(String(50), ForeignKey("ref_lokasi.kode", name="fk_lokasi_induk"), index=True, nullable=True, comment="kode lokasi induk dari tabel ini sendiri (Children-parents)")
     kode_cepat = Column(String(10), index=True, nullable=True)
     jenis_kabupaten = Column(String(5), nullable=True, comment="KOT = kota, KBP = kabupaten")
     ref_jns_lokasi_id = Column(String(50), ForeignKey("ref_jns_lokasi.kode", ondelete="CASCADE"), index=True, nullable=False, comment="dari kolom kode tabel ref_jns_lokasi")
@@ -459,6 +487,8 @@ class RefLokasi(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     
     ref_jns_lokasi_rel = relationship("RefJnsLokasi", back_populates="ref_lokasi_rel")
+    induk = relationship("RefLokasi", remote_side="RefLokasi.kode", back_populates="anak")
+    anak = relationship("RefLokasi", back_populates="induk", passive_deletes="all")
 
 
 class RefKPKN(Base):
@@ -503,6 +533,274 @@ class RefJnsMutasi(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
+class RefAlasanHukdis(Base):
+    __tablename__ = "ref_alasan_hukdis"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(32), index=True, nullable=False, unique=True)
+    nama = Column(String(500), nullable=False)
+    keterangan = Column(String(20), nullable=True)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
+class RefCltn(Base):
+    __tablename__ = "ref_cltn"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(100), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
+
+class RefKelPenghargaan(Base):
+    __tablename__ = "ref_kel_penghargaan"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(3), index=True, nullable=False, unique=True)
+    nama = Column(String(150), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefJnsPenghargaan(Base):
+    __tablename__ = "ref_jns_penghargaan"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(3), index=True, nullable=False, unique=True)
+    nama = Column(String(100), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefSkalaPenghargaan(Base):
+    __tablename__ = "ref_skala_penghargaan"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(50), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefLatihanStruktural(Base):
+    __tablename__ = "ref_latihan_struktural"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(100), nullable=False)
+    eselon_level = Column(String(2), nullable=True)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefJnsDiklat(Base):
+    __tablename__ = "ref_jns_diklat"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(3), index=True, nullable=False, unique=True)
+    nama = Column(String(150), nullable=False)
+    jenis_kursus_sertipikat = Column(String(1), nullable=True)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefJnsKursus(Base):
+    __tablename__ = "ref_jns_kursus"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(32), index=True, nullable=False, unique=True)
+    nama = Column(String(150), nullable=False)
+    kode_cepat = Column(String(10), nullable=True)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefJnsSertifikasi(Base):
+    __tablename__ = "ref_jns_sertifikasi"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(100), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefLembagaSertifikasi(Base):
+    __tablename__ = "ref_lembaga_sertifikasi"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(10), index=True, nullable=False, unique=True)
+    nama = Column(String(150), nullable=False)
+    status = Column(Boolean, nullable=False, default=True)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefRumpunSertifikasi(Base):
+    __tablename__ = "ref_rumpun_sertifikasi"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(3), index=True, nullable=False, unique=True)
+    nama = Column(String(100), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefJnsKompetensi(Base):
+    __tablename__ = "ref_jns_kompetensi"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(3), index=True, nullable=False, unique=True)
+    nama = Column(String(150), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefTujuanPenkom(Base):
+    __tablename__ = "ref_tujuan_penkom"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(100), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefMetodePenkom(Base):
+    __tablename__ = "ref_metode_penkom"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(100), nullable=False)
+    peraturan = Column(String(100), nullable=True)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefKuadranNilai(Base):
+    __tablename__ = "ref_kuadran_nilai"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(50), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefPerilakuKinerja(Base):
+    __tablename__ = "ref_perilaku_kinerja"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(50), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefKoefisien(Base):
+    __tablename__ = "ref_koefisien"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(3), index=True, nullable=False, unique=True)
+    nama = Column(String(50), nullable=False)
+    kriteria = Column(Float, nullable=False)
+    persentase = Column(Float, nullable=False)
+    keterangan = Column(String(50), nullable=True)
+    jenjang = Column(CHAR(5), ForeignKey("ref_jenjang_jabatan_fungsional.kode", name="fk_koefisien_jenjang"), index=True, nullable=True, comment="Kode dari tabel ref_jenjang_jabatan_fungsional")
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # relationship
+    ref_jenjang_jabatan_fungsional_rel = relationship("RefJenjangJabatanFungsional", back_populates="ref_koefisien_rel")
+
+
+class RefPeriodik(Base):
+    __tablename__ = "ref_periodik"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(50), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefJnsAnak(Base):
+    __tablename__ = "ref_jns_anak"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(50), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefJnsDokumenKeluarga(Base):
+    __tablename__ = "ref_jns_dokumen_keluarga"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(50), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefProfesi(Base):
+    __tablename__ = "ref_profesi"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(32), index=True, nullable=False, unique=True)
+    nama = Column(String(100), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefJnsKepanitiaan(Base):
+    __tablename__ = "ref_jns_kepanitiaan"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(200), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefPeraturanHukdis(Base):
+    __tablename__ = "ref_peraturan_hukdis"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(50), index=True, nullable=False, unique=True)
+    nama = Column(String(100), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefKategoriWasdal(Base):
+    __tablename__ = "ref_kategori_wasdal"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(36), index=True, nullable=False, unique=True)
+    nama = Column(String(100), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # relationship
+    ref_kategori_detail_wasdal_rel = relationship("RefKategoriDetailWasdal", back_populates="ref_kategori_wasdal_rel", passive_deletes="all")
+
+
+class RefKategoriDetailWasdal(Base):
+    __tablename__ = "ref_kategori_detail_wasdal"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(5), index=True, nullable=False, unique=True)
+    nama = Column(String(100), nullable=False)
+    ref_kategori_wasdal_id = Column(String(36), ForeignKey("ref_kategori_wasdal.kode"), index=True, nullable=False, comment="dari kolom kode tabel ref_kategori_wasdal")
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # relationship
+    ref_kategori_wasdal_rel = relationship("RefKategoriWasdal", back_populates="ref_kategori_detail_wasdal_rel")
+    ref_sub_kategori_wasdal_rel = relationship("RefSubKategoriWasdal", back_populates="ref_kategori_detail_wasdal_rel", passive_deletes="all")
+
+
+class RefSubKategoriWasdal(Base):
+    __tablename__ = "ref_sub_kategori_wasdal"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(5), index=True, nullable=False, unique=True)
+    nama = Column(String(150), nullable=False)
+    ref_kategori_detail_wasdal_id = Column(String(5), ForeignKey("ref_kategori_detail_wasdal.kode"), index=True, nullable=False, comment="dari kolom kode tabel ref_kategori_detail_wasdal")
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # relationship
+    ref_kategori_detail_wasdal_rel = relationship("RefKategoriDetailWasdal", back_populates="ref_sub_kategori_wasdal_rel")
+    ref_rumpun_sub_kategori_wasdal_rel = relationship("RefRumpunSubKategoriWasdal", back_populates="ref_sub_kategori_wasdal_rel", passive_deletes="all")
+
+
+class RefRumpunSubKategoriWasdal(Base):
+    __tablename__ = "ref_rumpun_sub_kategori_wasdal"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(5), index=True, nullable=False, unique=True)
+    nama = Column(String(150), nullable=False)
+    ref_sub_kategori_wasdal_id = Column(String(5), ForeignKey("ref_sub_kategori_wasdal.kode"), index=True, nullable=False, comment="dari kolom kode tabel ref_sub_kategori_wasdal")
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # relationship
+    ref_sub_kategori_wasdal_rel = relationship("RefSubKategoriWasdal", back_populates="ref_rumpun_sub_kategori_wasdal_rel")

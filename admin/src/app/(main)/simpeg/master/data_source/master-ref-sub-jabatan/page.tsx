@@ -95,8 +95,8 @@ const InputData = () => {
                                     <th className='w-[5%] text-center'>No</th>
                                     <th className='w-[5%] text-center'>Act</th>
                                     <th className='w-[10%] text-center'>Kode</th>
-                                    <th className='w-[50%]'>Nama/Status</th>
-                                    <th className='w-[30%]'>Kelompok Jabatan</th>
+                                    <th className='w-[40%]'>Nama/Status</th>
+                                    <th className='w-[40%] text-center'>Kel Jabatan/Jenis/Rumpun</th>
                                 </tr>
                             </thead>
 
@@ -114,14 +114,16 @@ const InputData = () => {
                                             </div>
                                         </td>
                                         <td className=''>
-                                            <p className='text-center'>{item.kode}</p>
+                                            <p className='text-center whitespace-nowrap'>{item.kode}</p>
                                         </td>
                                         <td className=''>
                                             <p className='font-bold'>{item.nama}</p>
                                             <p className='text-[10px]'><b>Status :</b> {item.status ? 'Aktif' : 'Tidak Aktif'}</p>
                                         </td>
                                         <td className=''>
-                                            <p>{item.ref_kel_jabatan_nama ?? '-'}</p>
+                                            <p className='font-bold'>{item.ref_kel_jabatan_nama ?? '-'}</p>
+                                            <p className='text-[10px]'><b>Jenis :</b> {item.ref_jns_jabatan_nama ?? '-'}</p>
+                                            <p className='text-[10px]'><b>Rumpun :</b> {item.ref_rumpun_jabatan_nama ?? '-'}</p>
                                         </td>
                                     </tr>
                                 ))}

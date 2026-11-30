@@ -1,125 +1,123 @@
-from app.db.transaction import commit_or_raise_unique_conflict
 from fastapi import APIRouter, Depends, HTTPException
-from .schema import RumpunPendidikanCreate, RumpunPendidikanResponse, RumpunPendidikanUpdate
-from typing import List
-from sqlalchemy.ext.asyncio import AsyncSession
-from app.db.session import get_db
-from app.api.deps import get_current_user
-from sqlalchemy.future import select
+
+
 from app.models.simpeg.master.models import RumpunPendidikan
+from .schema import RumpunPendidikanResponse, RumpunPendidikanCreate, RumpunPendidikanResponseList
+from app.db.session_simpeg import get_db
+from app.db.transaction import commit_or_raise_unique_conflict
+from app.api.deps import get_current_user
+
+from sqlalchemy import select, func
+from sqlalchemy.ext.asyncio import AsyncSession
+
 
 router = APIRouter()
 
-@router.get("/read", response_model=List[RumpunPendidikanResponse])
-async def read_rumpun_pendidikan(db:AsyncSession = Depends(get_db)):
 
-    """
-    ## Mengambil semua List Ref Ref Rumpun Pendidikan
-    Membaca data Jabatan fungsional baru dari sistem.
+def base_query(search : str | None):
+    query = select(*RumpunPendidikan.__table__.c)
 
-    **Parameter:**
-    - `search`   : String, Untuk mencari data value dari Ref Ref Rumpun Pendidikan.
-    - `page_start`: Int, Data page pertama akses page.
-    - `page_limit` : Int, Jumlah data yang ditarik.
+    if search:
+        query = query.where(RumpunPendidikan.nama.ilike(f"%{search}%"))
 
-    **Error yang mungkin terjadi:**
-    - `422`: Jika format input tidak sesuai skema.
-    """
-
-    query = select(RumpunPendidikan)
-    result = await db.execute(query)
-    return result.scalars().all()
-
-
-@router.post("/create", response_model=RumpunPendidikanResponse)
-async def create_rumpun_pendidikan(payload: RumpunPendidikanCreate, db: AsyncSession = Depends(get_db), current_user = Depends(get_current_user)):
-
-    """
-    ## Membuat Ref Ref Ref Rumpun Pendidikan
-    Menambahkan data Ref Ref Rumpun Pendidikan baru ke dalam sistem.
-
-    **Parameter:**
-    - `kode`: **String**, harus unik (sebaiknya di ambil dari `id` tabel referensi BKN).
-    - `nama`: **String**, Nama Ref Ref Rumpun Pendidikan.
-    - `kode_cepat`: **String**, Kode Cepat Ref Rumpun Pendidikan (sebaiknya di ambil dari `kode_cepat` tabel referensi BKN).
-
-    **Error yang mungkin terjadi:**
-    - `422`: Jika format input tidak sesuai skema.
-    """
-
-    query = RumpunPendidikan(
-        kode = payload.kode,
-        nama = payload.nama,
-        kode_cepat = payload.kode_cepat,
-        created_by = current_user.id,
-    )
-    db.add(query)
-    await commit_or_raise_unique_conflict(db)
-    await db.refresh(query)
     return query
 
 
-@router.put("/update/{id}", response_model=RumpunPendidikanResponse)
-async def update_rumpun_pendidikan(id:str, payload : RumpunPendidikanUpdate, db:AsyncSession = Depends(get_db)):
-    
-    """
-    ## Mengubah Ref Ref Rumpun Pendidikan
-    Mengubah data item Ref Ref Rumpun Pendidikan di dalam sistem.
+@router.get("/option", response_model=list[RumpunPendidikanResponse])
+async def option(
+    skip : int = 0,
+    limit : int = 100,
+    search : str | None = None,
+    db : AsyncSession = Depends(get_db)
+):
+    query = base_query(search)
+    query = query.order_by(RumpunPendidikan.nama).offset(skip).limit(limit)
 
-    **Key Path:**
-    - `id`: **String**, Di ambil dari `id` data item yang akan kita ubah.
-
-    **Parameter:**
-    *(Parameter dapat dihapus jika tidak diperlukan)*
-    - `kode`: **String**, harus unik (sebaiknya di ambil dari `id` tabel referensi BKN).
-    - `nama`: **String**, Nama Ref Ref Rumpun Pendidikan.
-    - `kode_cepat`: **String**, Kode Cepat Ref Rumpun Pendidikan (sebaiknya di ambil dari `kode_cepat` tabel referensi BKN).
-    
-    **Error yang mungkin terjadi:**
-    - `422`: Jika format input tidak sesuai skema.
-    """
-    
-    query = select(RumpunPendidikan).filter(RumpunPendidikan.id == id)
     result = await db.execute(query)
-    db_data = result.scalar_one_or_none()
+    return result.mappings().all()
 
-    if not db_data:
-        raise HTTPException(status_code=404, detail="Id Data yang anda pilih tidak ditemukan")
 
-    update_data = payload.model_dump(exclude_unset=True)    
-    for key, value in update_data.items():
-        if hasattr(db_data, key):
-            setattr(db_data, key, value)
+@router.get("/read", response_model=RumpunPendidikanResponseList)
+async def read(
+    skip : int = 0,
+    limit : int = 100,
+    search : str | None = None,
+    db : AsyncSession = Depends(get_db)
+):
+    query = base_query(search)
+
+    total_query = select(func.count()).select_from(query.subquery())
+    total_result = await db.execute(total_query)
+    total = total_result.scalar_one()
+
+    query = query.order_by(RumpunPendidikan.created_at, RumpunPendidikan.kode).offset(skip).limit(limit)
+
+    result = await db.execute(query)
+    data = result.mappings().all()
+
+    return {
+        "skip" : skip,
+        "limit" : limit,
+        "total" : total,
+        "data" : data,
+    }
+
+
+@router.post("/create", response_model=RumpunPendidikanResponse)
+async def create(
+    payload : RumpunPendidikanCreate,
+    db : AsyncSession = Depends(get_db),
+    user = Depends(get_current_user)
+):
+    new_data = RumpunPendidikan(
+        **payload.model_dump(),
+        created_by = user.id
+    )
+
+    db.add(new_data)
+    await commit_or_raise_unique_conflict(db)
+    await db.refresh(new_data)
+    return new_data
+
+
+@router.patch("/update/{id}", response_model=RumpunPendidikanResponse)
+async def update(
+    id: str,
+    payload : RumpunPendidikanCreate,
+    db : AsyncSession = Depends(get_db)
+):
+    query = select(RumpunPendidikan).where(RumpunPendidikan.id == id)
+    result = await db.execute(query)
+    data_db = result.scalar_one_or_none()
+
+    if not data_db:
+        raise HTTPException(status_code=404, detail="Id dari data yang akan anda update tidak ditemukan..!")
+
+    for key, value in payload.model_dump(exclude_unset=True).items():
+        setattr(data_db, key, value)
 
     await commit_or_raise_unique_conflict(db)
-    await db.refresh(db_data)
-    return db_data
+    await db.refresh(data_db)
+    return data_db
 
 
 @router.delete("/delete/{id}")
-async def delete_rumpun_pendidikan(id:str,  db:AsyncSession = Depends(get_db)):
-
-    """
-    ## Menghapus Ref Ref Rumpun Pendidikan
-    Menghapus data item Ref Ref Rumpun Pendidikan di dalam sistem.
-
-    **Key Path:**
-    - `id`: **String**, Di ambil dari `id` data item yang akan kita ubah.
-
-    **Error yang mungkin terjadi:**
-    - `422`: Jika format input tidak sesuai skema.
-    """
-
-    query = select(RumpunPendidikan).filter(RumpunPendidikan.id == id)
+async def delete(
+    id: str,
+    db : AsyncSession = Depends(get_db)
+):
+    query = select(RumpunPendidikan).where(RumpunPendidikan.id == id)
     result = await db.execute(query)
+    data_db = result.scalar_one_or_none()
 
-    db_data = result.scalar_one_or_none()
+    if not data_db:
+        raise HTTPException(status_code=404, detail="Id dari data yang akan anda hapus tidak ditemukan..!")
 
-    if not db_data:
-        raise HTTPException(status_code=404, detail="id Data yang anda pilih tidak di temukan")
+    nama = data_db.nama
 
-    nama = db_data.nama
-    await db.delete(db_data)
-    await commit_or_raise_unique_conflict(db)
+    await db.delete(data_db)
+    await db.commit()
 
-    return {"message": f"Ref Rumpun Pendidikan : {nama}, berhasil dihapus"} 
+    return  {
+        "message" : f"Data Rumpun Pendidikan : '{nama}' berhasil dihapus"
+    }

@@ -94,8 +94,8 @@ const InputData = () => {
                                 <tr className="text-left">
                                     <th className='w-[5%] text-center'>No</th>
                                     <th className='w-[5%] text-center'>Act</th>
-                                    <th className='w-[30%] text-center'>Kode</th>
-                                    <th className='w-[60%]'>Nama</th>
+                                    <th className='w-[10%] text-center'>Kode</th>
+                                    <th className='w-[80%]'>Nama</th>
                                 </tr>
                             </thead>
 
@@ -113,7 +113,7 @@ const InputData = () => {
                                             </div>
                                         </td>
                                         <td className=''>
-                                            <p className='text-center'>{item.kode}</p>
+                                            <p className='text-center whitespace-nowrap'>{item.kode}</p>
                                         </td>
                                         <td className=''>
                                             <p>{item.nama}</p>

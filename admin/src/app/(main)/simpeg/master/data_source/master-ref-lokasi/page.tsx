@@ -94,10 +94,9 @@ const Page = () => {
                             <tr className='text-left'>
                                 <th className='w-[5%] text-center'>No</th>
                                 <th className='w-[5%] text-center'>Act</th>
-                                <th className='w-[10%] text-center'>Kode</th>
-                                <th className='w-[15%]'>Kode Cepat</th>
-                                <th className='w-[45%]'>Nama/Induk</th>
-                                <th className='w-[20%]'>Kanreg</th>
+                                <th className='w-[20%] text-center'>Kode Cepat / Kode</th>
+                                <th className='w-[35%]'>Nama/Jenis</th>
+                                <th className='w-[35%] text-center'>Induk Lokasi/Kanreg</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -114,13 +113,19 @@ const Page = () => {
                                             </button>
                                         </div>
                                     </td>
-                                    <td><p className='text-center'>{item.kode}</p></td>
-                                    <td><p>{item.kode_cepat}</p></td>
                                     <td>
-                                        <p>{item.nama}</p>
-                                        <p className='text-[10px]'>{item.ref_lokasi_nama ?? '-'}</p>
+                                        <p className='font-bold'><b>Kode Cepat : </b>[{item.kode_cepat || '-'}]</p>
+                                        <p className='text-[10px] whitespace-nowrap'>{item.kode}</p>
                                     </td>
-                                    <td><p>{item.kanreg_id}</p></td>
+                                    <td>
+                                        <p className='font-bold'>{item.nama}</p>
+                                        <p className='text-[10px]'><b>Jenis :</b> {item.ref_jns_lokasi_nama ?? '-'}</p>
+                                        {item.jenis_kabupaten && <p className='text-[10px]'><b>Jenis Kabupaten :</b> {item.jenis_kabupaten}</p>}
+                                    </td>
+                                    <td>
+                                        <p className='font-bold'>{item.ref_lokasi_nama ?? '-'}</p>
+                                        <p className='text-[10px]'><b>Kanreg :</b> {item.kanreg_id || '-'}</p>
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>

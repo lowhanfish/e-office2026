@@ -5,6 +5,14 @@
 Terakhir diperbarui: 29 November 2026
 Sumber data referensi: `ref/tabref_BKN_referensi BKN.xlsx`
 
+## Lanjutkan dari sini
+
+1. Uji semua menu sekaligus di browser (menu di **Data Mastering → Data Source**)
+2. Isi `ref_status_pegawai` (masih kosong). Usulan yang belum disetujui: `C` = CPNS, `P` = PNS
+3. Lengkapi data yang ditolak saat impor: 226 jabatan fungsional, 202 satker, 86 pendidikan
+4. Menunggu data: KTUA dan Kanreg
+5. `RUMPUN_JABATAN_JF` dikerjakan sendiri oleh pemilik project
+
 ## Ringkasan
 
 | Tahap | Pekerjaan | Status |
@@ -12,9 +20,9 @@ Sumber data referensi: `ref/tabref_BKN_referensi BKN.xlsx`
 | 1 | CRUD master dasar (server + admin) | Selesai, **belum diuji di browser** |
 | A | Master kecil untuk riwayat | Selesai, **belum diuji di browser** |
 | R | Field bertanda `ref` di sheet `TASK` (**prioritas**) | 34 dari 35 selesai, KTUA jadi PR |
-| B | Skrip impor data Excel ke database | **Berikutnya** (disarankan) |
+| B | Impor data Excel ke database | Selesai (database lokal) |
 | D | Master Kanreg | Tertunda, menunggu data |
-| E | Sisa master dari Excel | Belum |
+| E | Sisa master dari Excel | Selesai, data sudah diimpor |
 
 ## Sudah selesai (server + admin + menu)
 
@@ -58,33 +66,109 @@ Migrasi `f8af389a6fc4` sudah diterapkan di database lokal. Respons `ref_lokasi/r
 - Rekomendasi: jangan buat tabel master dulu. Saat modul biodata dibuat, simpan `ktuaId` beserta `ktuaNama` (field nomor 96 dan 97) dari data BKN. Dari pasangan itu tabel `ref_ktua` bisa disusun, atau dibuat langsung bila daftar resminya sudah ada.
 - Jangan mengisi nama KTUA dari tebakan, misalnya dari nama kantor Taspen.
 
-## Tahap B: impor data
+## Tahap B: impor data (selesai)
 
-- [ ] Skrip impor dari Excel ke database (data referensi belum diimpor oleh skrip apa pun dari pekerjaan ini)
-- Urutan harus mengikuti ketergantungan, contoh: kelompok jabatan sebelum sub jabatan (2.521 baris), tingkat pendidikan sebelum pendidikan
+- [x] Skrip `server/scripts/import_referensi.py` (bawaan: simulasi, hanya menambah, satu transaksi)
+- [x] Simulasi di database lokal: 133.089 data akan ditambahkan
+- [x] Jalur simpan diuji di SQLite sementara, dijalankan dua kali tanpa data ganda
+- [x] 30 baris data percobaan dihapus (cadangan: `server/outputs/backup-data-percobaan-20261129-221050.json`)
+- [x] 133.089 data diimpor ke database lokal `simpeg_test` (kolom `created_by` = `import-excel`)
+- [ ] Tambahkan tingkat pendidikan `42`, `47`, `49` lalu jalankan ulang (86 pendidikan belum masuk)
+
+Dari folder `server`:
+
+```bash
+./venv/bin/python -m scripts.import_referensi              # simulasi
+./venv/bin/python -m scripts.import_referensi --jalankan   # simpan
+```
+
+Temuan:
+- KPPN tidak ada datanya di Excel, jadi tabelnya kosong
+- 86 pendidikan ditolak: merujuk tingkat pendidikan yang tidak ada di tabel Excel (contoh `42`)
+- 89 lokasi menunjuk induk yang tidak ada di Excel (tetap diimpor)
+- Tidak termasuk skrip: instansi, unor, sub unit kerja, rumpun jabatan, kelompok jabatan, jabatan fungsional, jenis jabatan, eselon, Taspen, dan master lain yang tidak ada di daftar `SPECS`
 
 ## Tahap D: menunggu data
 
 - [ ] Kanreg (`kanregId`): tabel nama Kanreg tidak ditemukan di Excel
 
-## Tahap E: sisa master
+## Tahap E: sisa master (selesai)
 
-- [ ] Rumpun pendidikan: server ada, halaman admin belum
-- [ ] Dokumen (`REF_DOKUMEN`): model saja; kolom `link_proses` dan `mandatory` belum ada
-- [ ] Alasan hukuman disiplin (`ALASAN_HUKUMAN_DISIPLIN`)
-- [ ] Cuti (`CLTN_ID - cuti`)
-- [ ] Penghargaan: `HARGA_ID -   penghargaan`, `Kel_Jenis_Harga`, `Skala_Harga`
-- [ ] Diklat: `LATIHAN_STRUKTURAL_ID`, `jenis diklat`, `JENIS_KURSUS_ID`
-- [ ] Sertifikasi: `JENIS_SERTIFIKASI`, `REF_LEMBAGA_SERTIFIKASI`, `RUMPUN_JABATAN_SERTIFIKASIKURSU`
-- [ ] Kompetensi dan kinerja: `JENIS_KOMPETENSI`, `REF_TUJUAN_PENKOM`, `REF_METODE_PENKOM`, `REF_KUADRAN_NILAI`, `REF_KOEFISIEN`, `REF_PERIODIK`
-- [ ] Keluarga: `JENIS_ANAK`, `JENIS_DOKUMEN_ANAK_PASANGAN`
-- [ ] Lainnya: `PROFESI_ID`, `JENIS_KEPANITIAAN`, `NO PP HUKDIS`, `IMUT`
+29 master: server, halaman admin, menu, dan spesifikasi impor. Migrasi `56876ac8c167` sudah diterapkan di database lokal.
+
+| Master | Sheet Excel | Endpoint |
+|---|---|---|
+| Alasan Hukuman Disiplin | `ALASAN_HUKUMAN_DISIPLIN` | `ref_alasan_hukdis` |
+| Jenis Cuti (CLTN) | `CLTN_ID - cuti` | `ref_cltn` |
+| Kelompok Penghargaan | `Kel_Jenis_Harga` | `ref_kel_penghargaan` |
+| Jenis Penghargaan | `HARGA_ID -   penghargaan` | `ref_jns_penghargaan` |
+| Skala Penghargaan | `Skala_Harga` | `ref_skala_penghargaan` |
+| Latihan Struktural | `latihan struktural` | `ref_latihan_struktural` |
+| Jenis Diklat | `jenis diklat` | `ref_jns_diklat` |
+| Jenis Kursus | `JENIS_KURSUS` | `ref_jns_kursus` |
+| Jenis Sertifikasi | `JENIS_SERTIFIKASI` | `ref_jns_sertifikasi` |
+| Lembaga Sertifikasi | `REF_LEMBAGA_SERTIFIKASI` | `ref_lembaga_sertifikasi` |
+| Rumpun Sertifikasi/Kursus | `RUMPUN_JABATAN_SERTIFIKASIKURSU` | `ref_rumpun_sertifikasi` |
+| Jenis Kompetensi | `JENIS_KOMPETENSI` | `ref_jns_kompetensi` |
+| Tujuan Penilaian Kompetensi | `REF_TUJUAN_PENKOM` | `ref_tujuan_penkom` |
+| Metode Penilaian Kompetensi | `REF_METODE_PENKOM` | `ref_metode_penkom` |
+| Kuadran Nilai | `REF_KUADRAN_NILAI` | `ref_kuadran_nilai` |
+| Perilaku dan Kinerja | `REF_KUADRAN_NILAI` | `ref_perilaku_kinerja` |
+| Koefisien Angka Kredit | `REF_KOEFISIEN` | `ref_koefisien` |
+| Periodik Kinerja | `REF_PERIODIK` | `ref_periodik` |
+| Jenis Anak | `JENIS_ANAK` | `ref_jns_anak` |
+| Jenis Dokumen Anak/Pasangan | `JENIS_DOKUMEN_ANAK_PASANGAN` | `ref_jns_dokumen_keluarga` |
+| Profesi | `PROFESI_ID` | `ref_profesi` |
+| Jenis Kepanitiaan | `JENIS_KEPANITIAAN` | `ref_jns_kepanitiaan` |
+| Peraturan Hukuman Disiplin | `NO PP HUKDIS` | `ref_peraturan_hukdis` |
+| Kategori Wasdal | `IMUT` | `ref_kategori_wasdal` |
+| Kategori Detail Wasdal | `IMUT` | `ref_kategori_detail_wasdal` |
+| Sub Kategori Wasdal | `IMUT` | `ref_sub_kategori_wasdal` |
+| Rumpun Sub Kategori Wasdal | `IMUT` | `ref_rumpun_sub_kategori_wasdal` |
+| Dokumen Layanan | `REF_DOKUMEN` | `ref_dokumen` |
+| Rumpun Pendidikan | `RUMPUN_PENDIDIKAN` | `ref_rumpun_pendidikan` |
+
+Halaman admin: `master-` + nama endpoint dengan tanda hubung, contoh `master-ref-jns-kursus`.
+
+- [x] Data diimpor: 6.252 (29 master dan satker), lalu 487 (15 jenjang jabatan dan gabungan tempat lahir)
+- [x] `KABUPATEN_ID` digabung ke `ref_lokasi` (475 ID tambahan; sebagian bernama dan berinduk sama dengan lokasi lain)
+- [x] Data percobaan status pegawai (`eeeec`) dihapus
+
+Data yang ditolak karena rujukannya tidak ada di Excel atau database:
+- [ ] 202 satker: instansi tidak ada di `ref_instansi`
+- [ ] 226 jabatan fungsional: sebagian besar kelompok jabatannya tidak ada
+- [ ] 86 pendidikan: tingkat pendidikan `42`, `47`, `49`
+
+Tidak dibuatkan tabel:
+- `JENIS_KURSUS_ID` dan `LATIHAN_STRUKTURAL_ID`: ganda dengan `JENIS_KURSUS` dan `latihan struktural`
+- `BIODATA`, `TASK`, `INDIKATOR`, `UNOR - tdk usah`, `Sheet1`, `Sheet5`: tidak diperlukan (keputusan pemilik project)
+
+## Aturan model dan relasi (wajib diikuti)
+
+- `id` adalah UUID buatan aplikasi. ID dari tabel referensi BKN disimpan di kolom `kode`
+- Foreign key merujuk ke `kode` tabel induk (pengecualian bawaan: `ref_unor` dan `ref_sub_unit_kerja` tidak punya `kode`, jadi merujuk `id`)
+- Nama kolom `ref_<tabel>_id`, diberi `comment`, dengan `relationship` di kedua sisi (`..._rel`, sisi induk `passive_deletes="all"`)
+- Endpoint `read` dan `option` menyertakan nama induk (`..._nama`) dan memeriksa rujukan saat tambah/ubah
+- Tabel admin menampilkan induk tebal dan info turunan kecil, seperti halaman Jabfung dan Kelas Jabatan
+- Sebelum membuat master baru, baca seluruh isi sheet termasuk `META DATA` dan cocokkan nilainya dengan tabel lain
+
+Migrasi relasi: `93c3876dd3ad` (sudah diterapkan di database lokal).
+
+### Diputuskan tidak direlasikan (jangan ditanyakan lagi)
+
+- `HARGA_ID -   penghargaan` dengan `Kel_Jenis_Harga`
+- `REF_DOKUMEN` dengan `JENIS_RIWAYAT`
+- `latihan struktural` (`eselon_level`) dengan `ESELON_ID`, juga `LATIHAN_STRUKTURAL_ID`
+
+### Belum ditanyakan
+
+- [ ] `ESELON_ID` kolom `jabatan_asn` dengan ASN jenis jabatan: teksnya tidak cocok
 
 ## Perlu dicek atau diputuskan
 
 - [ ] Uji semua menu baru dan yang diubah di browser (**ditunda, diuji sekaligus nanti** — jangan diminta per tahap)
-- [ ] Status kawin: `Sheet5` (4 pilihan) berbeda arti kode dengan `JENIS_KAWIN_ID`
-- [ ] Rumpun jabatan JF ditandai merah di Excel ("terdapat kekeliruan dalam field")
+- [ ] Status pegawai (`ref_status_pegawai`) masih kosong: tidak ada sheet referensinya, menunggu daftar kode dan nama
+- [ ] Rumpun jabatan JF (tab merah di Excel): **dikerjakan sendiri oleh pemilik project, jangan diubah**
 - [ ] Sisa error lint admin (terutama pemakaian `any`)
 
 ## Cara menambah master baru
@@ -99,9 +183,11 @@ Migrasi `f8af389a6fc4` sudah diterapkan di database lokal. Respons `ref_lokasi/r
    ./venv/bin/alembic check
    ```
 5. Halaman admin di `admin/src/app/(main)/simpeg/master/data_source/master-ref-<nama>/`. Contoh: `master-ref-jns-mutasi`
-6. Daftarkan menu di `admin/src/constants/routes.js`
-7. Periksa, dari folder `admin`: `npx tsc --noEmit`
-8. Warnai hijau di Excel: nomor di sheet `TASK` dan tab sheet referensinya (pastikan file tertutup di Excel)
+6. Lebar kolom tabel mengikuti halaman `master-ref-keudukan-hukum`: No 5%, Act 5%, Kode 10%, sisanya untuk Nama dan kolom lain. Sel kode memakai `whitespace-nowrap` agar kode panjang (32–36 karakter) tidak terpotong
+7. Daftarkan menu di `admin/src/constants/routes.js`
+7b. Pilihan yang berasal dari data master memakai `BAutoComplete` (pencarian di server). `BInputSelect` hanya untuk pilihan tetap, misalnya status atau Ya/Tidak
+8. Periksa, dari folder `admin`: `npx tsc --noEmit`
+9. Warnai hijau di Excel: nomor di sheet `TASK` dan tab sheet referensinya (pastikan file tertutup di Excel)
 
 Catatan: semua route `/api/v1/simpeg` sudah mewajibkan login lewat `server/app/api/v1/endpoints/simpeg/__init__.py`.
 

@@ -33,7 +33,8 @@ async def read_ref_pendidikan(
 
     query = select(
         *RefPendidikan.__table__.c,
-        RefTKPendidikan.nama.label("ref_tk_pendidikan_nama")
+        RefTKPendidikan.nama.label("ref_tk_pendidikan_nama"),
+        RefTKPendidikan.group_tk_pend_nm.label("group_tk_pend_nm")
     )
     query = query.outerjoin(RefTKPendidikan, RefTKPendidikan.kode == RefPendidikan.ref_tk_pendidikan_id)
 

@@ -1,5 +1,5 @@
 from app.schemas.simpeg.master.base_schema import MasterCreate, MasterResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 from datetime import datetime
 from typing import List, Optional
 
@@ -17,7 +17,13 @@ class RefUnorResponse(BaseModel):
 class RefUnorCreate(BaseModel):
     nama : str
     parent_id : Optional[str] | None = None
-    sub_unit_kerja : str
+    sub_unit_kerja : Optional[str] = None
+
+    # pilihan kosong disimpan sebagai null karena kolom ini foreign key
+    @field_validator("parent_id", "sub_unit_kerja", mode="before")
+    @classmethod
+    def kosong_jadi_null(cls, value):
+        return value or None
 
 class RefUnorResponseList(BaseModel):
     skip : int = 0

@@ -8,7 +8,7 @@ from typing import List
 
 from app.db.session import get_db
 from app.api.deps import get_current_user
-from app.models.simpeg.master.models import RefLokasi
+from app.models.simpeg.master.models import RefLokasi, RefJnsLokasi
 from .schema import RefLokasiCreate, RefLokasiResponse, RefLokasiUpdate, RefLokasiResponseList
 
 router = APIRouter()
@@ -18,9 +18,11 @@ def base_query(search : str | None):
     induk = aliased(RefLokasi)
     query = select(
         *RefLokasi.__table__.c,
-        induk.nama.label("ref_lokasi_nama")
+        induk.nama.label("ref_lokasi_nama"),
+        RefJnsLokasi.nama.label("ref_jns_lokasi_nama")
     )
     query = query.outerjoin(induk, induk.kode == RefLokasi.ref_lokasi_id)
+    query = query.outerjoin(RefJnsLokasi, RefJnsLokasi.kode == RefLokasi.ref_jns_lokasi_id)
 
     if search:
         query = query.where(or_(
@@ -30,6 +32,20 @@ def base_query(search : str | None):
         ))
 
     return query
+
+
+async def check_rujukan(db : AsyncSession, kode : str | None, induk : str | None, jenis : str | None):
+    # kosong ("") disamakan dengan tanpa induk
+    if induk:
+        if induk == kode:
+            raise HTTPException(status_code=422, detail="Lokasi tidak boleh menjadi induk dirinya sendiri..!")
+        result = await db.execute(select(RefLokasi.id).where(RefLokasi.kode == induk))
+        if result.first() is None:
+            raise HTTPException(status_code=422, detail="Induk lokasi tidak ditemukan..!")
+    if jenis is not None:
+        result = await db.execute(select(RefJnsLokasi.id).where(RefJnsLokasi.kode == jenis))
+        if result.first() is None:
+            raise HTTPException(status_code=422, detail="Jenis lokasi tidak ditemukan..!")
 
 
 @router.get("/option", response_model=List[RefLokasiResponse])
@@ -99,11 +115,13 @@ async def create_ref_lokasi(payload: RefLokasiCreate, db: AsyncSession = Depends
     **Error yang mungkin terjadi:**
     - `422`: Jika format input tidak sesuai skema.
     """
+    await check_rujukan(db, payload.kode, payload.ref_lokasi_id, payload.ref_jns_lokasi_id)
+
     new_data = RefLokasi(
         kode = payload.kode,
         nama = payload.nama,
         kanreg_id = payload.kanreg_id,
-        ref_lokasi_id = payload.ref_lokasi_id,
+        ref_lokasi_id = payload.ref_lokasi_id or None,
         kode_cepat = payload.kode_cepat,
         ref_jns_lokasi_id = payload.ref_jns_lokasi_id,
         jenis_kabupaten = payload.jenis_kabupaten,
@@ -145,6 +163,9 @@ async def update_ref_lokasi(id:str, payload: RefLokasiUpdate, db:AsyncSession = 
         raise HTTPException(status_code=404, detail="id dari data yang anda tuju tidak ditemukan")
     
     update_data = payload.model_dump(exclude_unset=True)
+    if "ref_lokasi_id" in update_data:
+        update_data["ref_lokasi_id"] = update_data["ref_lokasi_id"] or None
+    await check_rujukan(db, update_data.get("kode", db_data.kode), update_data.get("ref_lokasi_id"), update_data.get("ref_jns_lokasi_id"))
     for key, value in update_data.items():
         if hasattr(db_data, key):
             setattr(db_data, key, value)

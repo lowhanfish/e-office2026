@@ -63,12 +63,24 @@ async def read_ref_jenjang_jabatan(
         "data" : data,
     }
 
+async def check_rujukan(db: AsyncSession, payload: RefJenjangCreate):
+    for model, kode, label in (
+        (RefAsnJenisJabatan, payload.asn_jenis_jabatan_id, "ASN jenis jabatan"),
+        (RefLevelKompetensiAsn, payload.level_kompetensi_jabatan, "Level kompetensi"),
+    ):
+        result = await db.execute(select(model.id).where(model.kode == kode))
+        if result.first() is None:
+            raise HTTPException(status_code=422, detail=f"{label} tidak ditemukan..!")
+
+
 @router.post("/create", response_model=RefJenjangResponse)
 async def create_ref_jenjang_jabatan(
     payload:RefJenjangCreate, 
     db: AsyncSession = Depends(get_db),
     user:User = Depends(get_current_user)
 ):
+    await check_rujukan(db, payload)
+
     query = RefJenjangJabatan(
         **payload.model_dump(),
         created_by = user.id
@@ -93,6 +105,8 @@ async def update_ref_jenjang_jabatan(
 
     if not data_db:
         raise HTTPException(status_code=404, detail="Id dari data yang anda tuju tidak ditemukan..!")
+
+    await check_rujukan(db, payload)
 
     update_data = payload.model_dump(exclude_unset=True)
 

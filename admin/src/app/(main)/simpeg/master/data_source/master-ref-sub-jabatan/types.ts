@@ -8,6 +8,8 @@ export interface CreateInterface {
 
 export interface ResponseInterface extends CreateInterface {
   ref_kel_jabatan_nama: string | null;
+  ref_jns_jabatan_nama?: string | null;
+  ref_rumpun_jabatan_nama?: string | null;
   created_by: string;
   created_at: string;
 }

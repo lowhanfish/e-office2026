@@ -130,7 +130,7 @@ const InputData = () => {
                                                 </button>
                                             </div>
                                         </td>
-                                        <td className=''><p className='text-center'>{item.kode}</p></td>
+                                        <td className=''><p className='text-center whitespace-nowrap'>{item.kode}</p></td>
                                         <td className=''><p>{item.nama}</p></td>
                                     </tr>
                                 ))}

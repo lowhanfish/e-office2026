@@ -1,4 +1,6 @@
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.api import api_router
 from app.api.deps import get_current_user
@@ -9,6 +11,14 @@ app = FastAPI(
     description="Backend e-Office Konawe Selatan",
     version="3.0"
 )
+
+@app.exception_handler(IntegrityError)
+async def integrity_error_handler(request: Request, exc: IntegrityError):
+    return JSONResponse(
+        status_code=409,
+        content={"detail": "Data masih dipakai data lain, nilainya sudah ada, atau data rujukannya tidak ditemukan"},
+    )
+
 
 app.add_middleware(
     CORSMiddleware,

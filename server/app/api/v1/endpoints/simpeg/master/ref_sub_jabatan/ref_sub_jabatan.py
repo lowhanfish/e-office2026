@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 
-from app.models.simpeg.master.models import RefSubJabatan, KelJabatan
+from app.models.simpeg.master.models import RefSubJabatan, KelJabatan, JenisJabatan, RumpunJabatanJF
 from .schema import RefSubJabatanResponse, RefSubJabatanCreate, RefSubJabatanResponseList
 from app.db.session_simpeg import get_db
 from app.db.transaction import commit_or_raise_unique_conflict
@@ -17,9 +17,13 @@ router = APIRouter()
 def base_query(search : str | None, ref_kel_jabatan_id : str | None):
     query = select(
         *RefSubJabatan.__table__.c,
-        KelJabatan.nama.label("ref_kel_jabatan_nama")
+        KelJabatan.nama.label("ref_kel_jabatan_nama"),
+        JenisJabatan.nama.label("ref_jns_jabatan_nama"),
+        RumpunJabatanJF.nama.label("ref_rumpun_jabatan_nama")
     )
     query = query.outerjoin(KelJabatan, KelJabatan.kode == RefSubJabatan.ref_kel_jabatan_id)
+    query = query.outerjoin(JenisJabatan, JenisJabatan.kode == KelJabatan.ref_jns_jabatan_id)
+    query = query.outerjoin(RumpunJabatanJF, RumpunJabatanJF.kode == KelJabatan.ref_rumpun_jabatan_id)
 
     if search:
         query = query.where(RefSubJabatan.nama.ilike(f"%{search}%"))

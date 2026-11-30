@@ -345,6 +345,151 @@ const routex = [
                         path:"/simpeg/master/data_source/master-ref-hukdis",
                         children : []
                     },
+                    {
+                        title : "Master Alasan Hukuman Disiplin",
+                        path:"/simpeg/master/data_source/master-ref-alasan-hukdis",
+                        children : []
+                    },
+                    {
+                        title : "Master Jenis Cuti (CLTN)",
+                        path:"/simpeg/master/data_source/master-ref-cltn",
+                        children : []
+                    },
+                    {
+                        title : "Master Kelompok Penghargaan",
+                        path:"/simpeg/master/data_source/master-ref-kel-penghargaan",
+                        children : []
+                    },
+                    {
+                        title : "Master Jenis Penghargaan",
+                        path:"/simpeg/master/data_source/master-ref-jns-penghargaan",
+                        children : []
+                    },
+                    {
+                        title : "Master Skala Penghargaan",
+                        path:"/simpeg/master/data_source/master-ref-skala-penghargaan",
+                        children : []
+                    },
+                    {
+                        title : "Master Latihan Struktural",
+                        path:"/simpeg/master/data_source/master-ref-latihan-struktural",
+                        children : []
+                    },
+                    {
+                        title : "Master Jenis Diklat",
+                        path:"/simpeg/master/data_source/master-ref-jns-diklat",
+                        children : []
+                    },
+                    {
+                        title : "Master Jenis Kursus",
+                        path:"/simpeg/master/data_source/master-ref-jns-kursus",
+                        children : []
+                    },
+                    {
+                        title : "Master Jenis Sertifikasi",
+                        path:"/simpeg/master/data_source/master-ref-jns-sertifikasi",
+                        children : []
+                    },
+                    {
+                        title : "Master Lembaga Sertifikasi",
+                        path:"/simpeg/master/data_source/master-ref-lembaga-sertifikasi",
+                        children : []
+                    },
+                    {
+                        title : "Master Rumpun Sertifikasi/Kursus",
+                        path:"/simpeg/master/data_source/master-ref-rumpun-sertifikasi",
+                        children : []
+                    },
+                    {
+                        title : "Master Jenis Kompetensi",
+                        path:"/simpeg/master/data_source/master-ref-jns-kompetensi",
+                        children : []
+                    },
+                    {
+                        title : "Master Tujuan Penilaian Kompetensi",
+                        path:"/simpeg/master/data_source/master-ref-tujuan-penkom",
+                        children : []
+                    },
+                    {
+                        title : "Master Metode Penilaian Kompetensi",
+                        path:"/simpeg/master/data_source/master-ref-metode-penkom",
+                        children : []
+                    },
+                    {
+                        title : "Master Kuadran Nilai",
+                        path:"/simpeg/master/data_source/master-ref-kuadran-nilai",
+                        children : []
+                    },
+                    {
+                        title : "Master Perilaku dan Kinerja",
+                        path:"/simpeg/master/data_source/master-ref-perilaku-kinerja",
+                        children : []
+                    },
+                    {
+                        title : "Master Koefisien Angka Kredit",
+                        path:"/simpeg/master/data_source/master-ref-koefisien",
+                        children : []
+                    },
+                    {
+                        title : "Master Periodik Kinerja",
+                        path:"/simpeg/master/data_source/master-ref-periodik",
+                        children : []
+                    },
+                    {
+                        title : "Master Jenis Anak",
+                        path:"/simpeg/master/data_source/master-ref-jns-anak",
+                        children : []
+                    },
+                    {
+                        title : "Master Jenis Dokumen Anak/Pasangan",
+                        path:"/simpeg/master/data_source/master-ref-jns-dokumen-keluarga",
+                        children : []
+                    },
+                    {
+                        title : "Master Profesi",
+                        path:"/simpeg/master/data_source/master-ref-profesi",
+                        children : []
+                    },
+                    {
+                        title : "Master Jenis Kepanitiaan",
+                        path:"/simpeg/master/data_source/master-ref-jns-kepanitiaan",
+                        children : []
+                    },
+                    {
+                        title : "Master Peraturan Hukuman Disiplin",
+                        path:"/simpeg/master/data_source/master-ref-peraturan-hukdis",
+                        children : []
+                    },
+                    {
+                        title : "Master Kategori Wasdal",
+                        path:"/simpeg/master/data_source/master-ref-kategori-wasdal",
+                        children : []
+                    },
+                    {
+                        title : "Master Kategori Detail Wasdal",
+                        path:"/simpeg/master/data_source/master-ref-kategori-detail-wasdal",
+                        children : []
+                    },
+                    {
+                        title : "Master Sub Kategori Wasdal",
+                        path:"/simpeg/master/data_source/master-ref-sub-kategori-wasdal",
+                        children : []
+                    },
+                    {
+                        title : "Master Rumpun Sub Kategori Wasdal",
+                        path:"/simpeg/master/data_source/master-ref-rumpun-sub-kategori-wasdal",
+                        children : []
+                    },
+                    {
+                        title : "Master Dokumen Layanan",
+                        path:"/simpeg/master/data_source/master-ref-dokumen",
+                        children : []
+                    },
+                    {
+                        title : "Master Rumpun Pendidikan",
+                        path:"/simpeg/master/data_source/master-ref-rumpun-pendidikan",
+                        children : []
+                    },
                    
                 ]
             },

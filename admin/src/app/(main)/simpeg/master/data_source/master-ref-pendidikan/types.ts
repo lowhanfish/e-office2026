@@ -8,6 +8,7 @@ export interface CreateInterface {
 
 export interface ResponseInterface extends CreateInterface {
   ref_tk_pendidikan_nama: string | null;
+  group_tk_pend_nm?: string | null;
   created_by: string;
   created_at: string;
 }

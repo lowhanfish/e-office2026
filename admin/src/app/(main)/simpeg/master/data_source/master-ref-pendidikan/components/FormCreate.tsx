@@ -1,6 +1,7 @@
 import { Dispatch, SetStateAction } from 'react'
 import BButton from '@/components/items/BButton'
 import BInput from '@/components/items/BInput'
+import BAutoComplete from '@/components/items/BAutoComplete'
 
 import { ResponseInterface, emptyData } from "../types"
 import { useCreateMaster, useUpdateMaster } from '../hooks/crud';
@@ -25,7 +26,7 @@ const FormAdd = ({ setClose, isEdit, form, setForm }: FormCreateProps) => {
     const createMaster = useCreateMaster()
     const updateMaster = useUpdateMaster()
 
-    const { List: listTkPendidikan } = useResponseOptionTkPendidikan("")
+    const { List: listTkPendidikan } = useResponseOptionTkPendidikan(form.ref_tk_pendidikan_nama ?? "")
 
     const setItemForm = <K extends keyof ResponseInterface>(key: K, value: ResponseInterface[K]) => {
         setForm((prev) => ({
@@ -77,15 +78,27 @@ const FormAdd = ({ setClose, isEdit, form, setForm }: FormCreateProps) => {
                 />
             </div>
             <div className='pt-1'>
-                <BInputSelect
-                    title='Tingkat Pendidikan'
-                    datavalue={form.ref_tk_pendidikan_id}
+                <BAutoComplete
+                    title="Tingkat Pendidikan"
+                    placeholder="Cari Tingkat Pendidikan..."
                     options={listTkPendidikan}
-                    onChange={(value) => {
-                        const found = listTkPendidikan.find((item) => item.id === value)
-                        setItemForm('ref_tk_pendidikan_id', found?.id ?? "")
+                    getOptionLabel={(item) => item.value}
+                    getOptionKey={(item) => item.id}
+                    filterOption={() => true}
+                    inputValue={form.ref_tk_pendidikan_nama ?? ""}
+                    onInputChange={(text) => {
+                        setItemForm("ref_tk_pendidikan_nama", text)
                     }}
-                />
+                    onChange={(item) => {
+                        setItemForm("ref_tk_pendidikan_id", item?.id ?? "")
+                    }}
+                >
+                    {(item) => (
+                        <>
+                            <span className="text-b-gray-5 font-bold">{item.value}</span>
+                        </>
+                    )}
+                </BAutoComplete>
             </div>
             <div className='pt-1'>
                 <BInputSelect

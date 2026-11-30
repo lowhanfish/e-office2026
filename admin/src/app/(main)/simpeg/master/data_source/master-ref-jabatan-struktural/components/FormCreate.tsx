@@ -30,10 +30,11 @@ const FormAdd = ({ setClose, isEdit, form, setForm }: FormCreateProps) => {
     const updateMaster = useUpdateMaster()
 
     const { List: listUnor } = useResponseOptionUnor(form.ref_unor_nama ?? "")
-    const { List: dataEsselon } = useResponseListEsselon(1, 100, "")
+    const { List: dataEsselon } = useResponseListEsselon(1, 100, form.ref_esselon_nama ?? "")
     const listEsselon = (dataEsselon?.data ?? []).map((item) => ({
         id: item.kode,
-        value: `${item.nama} (${item.kode})`
+        value: item.nama,
+        sub_value: `Kode ${item.kode}`
     }))
 
     const setItemForm = <K extends keyof ResponseInterface>(key: K, value: ResponseInterface[K]) => {
@@ -120,16 +121,31 @@ const FormAdd = ({ setClose, isEdit, form, setForm }: FormCreateProps) => {
                     }}
                 />
 
-                <BInputSelect
-                    title='Eselon'
-                    datavalue={form.ref_esselon_id ?? ""}
+            </div>
+
+            <div className='pt-1'>
+                <BAutoComplete
+                    title="Eselon"
+                    placeholder="Cari Eselon..."
                     options={listEsselon}
-                    onChange={(value) => {
-                        // pilihan judul "- Pilih Eselon" disimpan sebagai kosong (null)
-                        const found = listEsselon.find((item) => item.id === value)
-                        setItemForm('ref_esselon_id', found?.id ?? null)
+                    getOptionLabel={(item) => item.value}
+                    getOptionKey={(item) => item.id}
+                    filterOption={() => true}
+                    inputValue={form.ref_esselon_nama ?? ""}
+                    onInputChange={(text) => {
+                        setItemForm("ref_esselon_nama", text)
                     }}
-                />
+                    onChange={(item) => {
+                        setItemForm("ref_esselon_id", item?.id ?? null)
+                    }}
+                >
+                    {(item) => (
+                        <>
+                            <span className="text-b-gray-5 font-bold">{item.value}</span>
+                            <span className="text-b-gray-5 text-[11px]">{item.sub_value}</span>
+                        </>
+                    )}
+                </BAutoComplete>
             </div>
 
             <div className='pt-1'>

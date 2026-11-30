@@ -9,6 +9,7 @@ class RefLokasiResponse(MasterResponse):
     ref_lokasi_nama : Optional[str] = None
     kode_cepat : Optional[str] = None
     ref_jns_lokasi_id : str
+    ref_jns_lokasi_nama : Optional[str] = None
     jenis_kabupaten : Optional[str] = None
 
 class RefLokasiResponseList(BaseModel):

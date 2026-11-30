@@ -6,6 +6,8 @@ from typing import List, Optional
 class RefSubJabatanResponse(MasterResponse):
     ref_kel_jabatan_id : str
     ref_kel_jabatan_nama : Optional[str] = None
+    ref_jns_jabatan_nama : Optional[str] = None
+    ref_rumpun_jabatan_nama : Optional[str] = None
     status : bool
 
 

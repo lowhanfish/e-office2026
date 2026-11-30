@@ -48,6 +48,34 @@ from . import (
     ref_jns_pengadaan,
     ref_jns_pensiun,
     ref_jns_pemberhentian,
+    ref_alasan_hukdis,
+    ref_cltn,
+    ref_kel_penghargaan,
+    ref_jns_penghargaan,
+    ref_skala_penghargaan,
+    ref_latihan_struktural,
+    ref_jns_diklat,
+    ref_jns_kursus,
+    ref_jns_sertifikasi,
+    ref_lembaga_sertifikasi,
+    ref_rumpun_sertifikasi,
+    ref_jns_kompetensi,
+    ref_tujuan_penkom,
+    ref_metode_penkom,
+    ref_kuadran_nilai,
+    ref_perilaku_kinerja,
+    ref_koefisien,
+    ref_periodik,
+    ref_jns_anak,
+    ref_jns_dokumen_keluarga,
+    ref_profesi,
+    ref_jns_kepanitiaan,
+    ref_peraturan_hukdis,
+    ref_kategori_wasdal,
+    ref_kategori_detail_wasdal,
+    ref_sub_kategori_wasdal,
+    ref_rumpun_sub_kategori_wasdal,
+    ref_dokumen,
 
 )
 
@@ -103,4 +131,32 @@ master_router.include_router(ref_jns_kp.router, prefix="/ref_jns_kp")
 master_router.include_router(ref_jns_pengadaan.router, prefix="/ref_jns_pengadaan")
 master_router.include_router(ref_jns_pensiun.router, prefix="/ref_jns_pensiun")
 master_router.include_router(ref_jns_pemberhentian.router, prefix="/ref_jns_pemberhentian")
+master_router.include_router(ref_alasan_hukdis.router, prefix="/ref_alasan_hukdis")
+master_router.include_router(ref_cltn.router, prefix="/ref_cltn")
+master_router.include_router(ref_kel_penghargaan.router, prefix="/ref_kel_penghargaan")
+master_router.include_router(ref_jns_penghargaan.router, prefix="/ref_jns_penghargaan")
+master_router.include_router(ref_skala_penghargaan.router, prefix="/ref_skala_penghargaan")
+master_router.include_router(ref_latihan_struktural.router, prefix="/ref_latihan_struktural")
+master_router.include_router(ref_jns_diklat.router, prefix="/ref_jns_diklat")
+master_router.include_router(ref_jns_kursus.router, prefix="/ref_jns_kursus")
+master_router.include_router(ref_jns_sertifikasi.router, prefix="/ref_jns_sertifikasi")
+master_router.include_router(ref_lembaga_sertifikasi.router, prefix="/ref_lembaga_sertifikasi")
+master_router.include_router(ref_rumpun_sertifikasi.router, prefix="/ref_rumpun_sertifikasi")
+master_router.include_router(ref_jns_kompetensi.router, prefix="/ref_jns_kompetensi")
+master_router.include_router(ref_tujuan_penkom.router, prefix="/ref_tujuan_penkom")
+master_router.include_router(ref_metode_penkom.router, prefix="/ref_metode_penkom")
+master_router.include_router(ref_kuadran_nilai.router, prefix="/ref_kuadran_nilai")
+master_router.include_router(ref_perilaku_kinerja.router, prefix="/ref_perilaku_kinerja")
+master_router.include_router(ref_koefisien.router, prefix="/ref_koefisien")
+master_router.include_router(ref_periodik.router, prefix="/ref_periodik")
+master_router.include_router(ref_jns_anak.router, prefix="/ref_jns_anak")
+master_router.include_router(ref_jns_dokumen_keluarga.router, prefix="/ref_jns_dokumen_keluarga")
+master_router.include_router(ref_profesi.router, prefix="/ref_profesi")
+master_router.include_router(ref_jns_kepanitiaan.router, prefix="/ref_jns_kepanitiaan")
+master_router.include_router(ref_peraturan_hukdis.router, prefix="/ref_peraturan_hukdis")
+master_router.include_router(ref_kategori_wasdal.router, prefix="/ref_kategori_wasdal")
+master_router.include_router(ref_kategori_detail_wasdal.router, prefix="/ref_kategori_detail_wasdal")
+master_router.include_router(ref_sub_kategori_wasdal.router, prefix="/ref_sub_kategori_wasdal")
+master_router.include_router(ref_rumpun_sub_kategori_wasdal.router, prefix="/ref_rumpun_sub_kategori_wasdal")
+master_router.include_router(ref_dokumen.router, prefix="/ref_dokumen")
 

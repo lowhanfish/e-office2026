@@ -5,6 +5,7 @@ from typing import List, Optional
 class RefPendidikanResponse(MasterResponse):
     ref_tk_pendidikan_id : str
     ref_tk_pendidikan_nama : Optional[str] = None
+    group_tk_pend_nm : Optional[str] = None
     status : bool
 
 class RefPendidikanCreate(MasterCreate):
