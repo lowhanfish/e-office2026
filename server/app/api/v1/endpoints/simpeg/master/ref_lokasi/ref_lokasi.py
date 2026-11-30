@@ -2,33 +2,85 @@ from app.db.transaction import commit_or_raise_unique_conflict
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy import func, or_
+from sqlalchemy.orm import aliased
 from typing import List
 
 from app.db.session import get_db
 from app.api.deps import get_current_user
 from app.models.simpeg.master.models import RefLokasi
-from .schema import RefLokasiCreate, RefLokasiResponse, RefLokasiUpdate
+from .schema import RefLokasiCreate, RefLokasiResponse, RefLokasiUpdate, RefLokasiResponseList
 
 router = APIRouter()
 
 
-@router.get("/read", response_model=List[RefLokasiResponse])
-async def read_ref_lokasi(db:AsyncSession = Depends(get_db)):
+def base_query(search : str | None):
+    induk = aliased(RefLokasi)
+    query = select(
+        *RefLokasi.__table__.c,
+        induk.nama.label("ref_lokasi_nama")
+    )
+    query = query.outerjoin(induk, induk.kode == RefLokasi.ref_lokasi_id)
+
+    if search:
+        query = query.where(or_(
+            RefLokasi.nama.ilike(f"%{search}%"),
+            RefLokasi.kode.ilike(f"%{search}%"),
+            RefLokasi.kode_cepat.ilike(f"{search}%"),
+        ))
+
+    return query
+
+
+@router.get("/option", response_model=List[RefLokasiResponse])
+async def option_ref_lokasi(
+    skip : int = 0,
+    limit : int = 20,
+    search : str | None = None,
+    db:AsyncSession = Depends(get_db)
+):
     """
-    ## Mengambil semua List Ref Lokasi
-    Membaca data Ref Lokasi baru dari sistem.
+    ## Pilihan Ref Lokasi (untuk autocomplete)
+    """
+    query = base_query(search).order_by(RefLokasi.nama).offset(skip).limit(limit)
+    result = await db.execute(query)
+    return result.mappings().all()
+
+
+@router.get("/read", response_model=RefLokasiResponseList)
+async def read_ref_lokasi(
+    skip : int = 0,
+    limit : int = 100,
+    search : str | None = None,
+    db:AsyncSession = Depends(get_db)
+):
+    """
+    ## Mengambil List Ref Lokasi (per halaman)
 
     **Parameter:**
-    - `search`   : String, Untuk mencari data value dari Ref Lokasi.
-    - `page_start`: Int, Data page pertama akses page.
-    - `page_limit` : Int, Jumlah data yang ditarik.
+    - `skip`   : Int, jumlah data yang dilewati.
+    - `limit`  : Int, jumlah data yang ditarik.
+    - `search` : String, mencari berdasarkan nama, kode, atau awalan kode cepat.
 
     **Error yang mungkin terjadi:**
     - `422`: Jika format input tidak sesuai skema.
     """
-    query = select(RefLokasi)
+    query = base_query(search)
+
+    total_query = select(func.count()).select_from(query.subquery())
+    total_result = await db.execute(total_query)
+    total = total_result.scalar_one()
+
+    query = query.order_by(RefLokasi.created_at, RefLokasi.kode).offset(skip).limit(limit)
     result = await db.execute(query)
-    return result.scalars().all()
+
+    return {
+        "skip" : skip,
+        "limit" : limit,
+        "total" : total,
+        "data" : result.mappings().all(),
+    }
+
 
 @router.post("/create", response_model=RefLokasiResponse)
 async def create_ref_lokasi(payload: RefLokasiCreate, db: AsyncSession = Depends(get_db), current_user = Depends(get_current_user)):
@@ -54,6 +106,7 @@ async def create_ref_lokasi(payload: RefLokasiCreate, db: AsyncSession = Depends
         ref_lokasi_id = payload.ref_lokasi_id,
         kode_cepat = payload.kode_cepat,
         ref_jns_lokasi_id = payload.ref_jns_lokasi_id,
+        jenis_kabupaten = payload.jenis_kabupaten,
         created_by = current_user.id
     )
 

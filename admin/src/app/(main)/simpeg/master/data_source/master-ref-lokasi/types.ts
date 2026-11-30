@@ -4,8 +4,10 @@ export interface RefLokasiItem {
     nama: string
     kanreg_id: string
     ref_lokasi_id?: string | null
+    ref_lokasi_nama?: string | null
     kode_cepat: string
     ref_jns_lokasi_id: string
+    jenis_kabupaten?: string | null
     created_by?: string
     created_at?: string
 }
@@ -16,8 +18,6 @@ export interface RefLokasiList {
     limit: number
     data: RefLokasiItem[]
 }
-
-export type RefLokasiReadResponse = RefLokasiItem[] | RefLokasiList
 
 export interface RefJnsLokasiItem {
     id: string

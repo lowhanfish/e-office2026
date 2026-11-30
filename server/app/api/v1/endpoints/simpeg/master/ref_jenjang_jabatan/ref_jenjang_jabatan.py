@@ -40,8 +40,8 @@ async def read_ref_jenjang_jabatan(
         RefLevelKompetensiAsn.nama.label("level_kompetensi_jabatan_uraian"),
         RefAsnJenisJabatan.nama.label("asn_jenis_jabatan_id_uraian"),
     )
-    query = query.join(RefLevelKompetensiAsn, RefLevelKompetensiAsn.kode == RefJenjangJabatan.level_kompetensi_jabatan)
-    query = query.join(RefAsnJenisJabatan, RefAsnJenisJabatan.kode == RefJenjangJabatan.asn_jenis_jabatan_id)
+    query = query.outerjoin(RefLevelKompetensiAsn, RefLevelKompetensiAsn.kode == RefJenjangJabatan.level_kompetensi_jabatan)
+    query = query.outerjoin(RefAsnJenisJabatan, RefAsnJenisJabatan.kode == RefJenjangJabatan.asn_jenis_jabatan_id)
     
     if search:
         query = query.where(RefJenjangJabatan.nama.ilike(f"%{search}%"))

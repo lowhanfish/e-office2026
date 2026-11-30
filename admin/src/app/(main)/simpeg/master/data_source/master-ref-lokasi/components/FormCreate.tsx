@@ -1,10 +1,11 @@
 import { Dispatch, SetStateAction } from 'react'
 
+import BAutoComplete from '@/components/items/BAutoComplete'
 import BButton from '@/components/items/BButton'
 import BInput from '@/components/items/BInput'
 import BInputSelect from '@/components/items/BInputSelect'
 import { useUrlStore } from '@/store/useUrlStore'
-import { useRefJnsLokasiOptions, useSaveRefLokasi } from '../hooks'
+import { useRefJnsLokasiOptions, useRefLokasiOptions, useSaveRefLokasi } from '../hooks'
 import type { RefLokasiItem, SelectOption } from '../types'
 
 interface FormCreateProps {
@@ -12,10 +13,9 @@ interface FormCreateProps {
     isEdit: boolean
     form: RefLokasiItem
     setForm: Dispatch<SetStateAction<RefLokasiItem>>
-    parentLocations: RefLokasiItem[]
 }
 
-const FormCreate = ({ setClose, isEdit, form, setForm, parentLocations }: FormCreateProps) => {
+const FormCreate = ({ setClose, isEdit, form, setForm }: FormCreateProps) => {
     const apiUrl = useUrlStore(state => state.URL.APP)
     const saveMutation = useSaveRefLokasi()
     const availableJnsLokasiOptions = useRefJnsLokasiOptions()
@@ -23,12 +23,13 @@ const FormCreate = ({ setClose, isEdit, form, setForm, parentLocations }: FormCr
         { id: '', value: 'Pilih jenis lokasi' },
         ...availableJnsLokasiOptions,
     ]
-    const parentOptions: SelectOption[] = [
-        { id: '', value: 'Tanpa induk lokasi' },
-        ...parentLocations
-            .filter(item => item.id !== form.id)
-            .map(item => ({ id: item.id, value: `${item.kode} - ${item.nama}` })),
+    const jenisKabupatenOptions: SelectOption[] = [
+        { id: '', value: 'Bukan kabupaten/kota' },
+        { id: 'KOT', value: 'Kota' },
+        { id: 'KBP', value: 'Kabupaten' },
     ]
+    const parentOptions = useRefLokasiOptions(form.ref_lokasi_nama ?? '')
+        .filter(item => item.id !== form.id)
 
     const setItemForm = (key: keyof RefLokasiItem, value: string) => {
         setForm(current => ({ ...current, [key]: value }))
@@ -65,11 +66,34 @@ const FormCreate = ({ setClose, isEdit, form, setForm, parentLocations }: FormCr
                     onChange={value => setItemForm('ref_jns_lokasi_id', String(value))}
                 />
                 <BInputSelect
-                    title='Induk Lokasi'
-                    options={parentOptions}
-                    datavalue={form.ref_lokasi_id ?? ''}
-                    onChange={value => setItemForm('ref_lokasi_id', String(value))}
+                    title='Jenis Kabupaten'
+                    options={jenisKabupatenOptions}
+                    datavalue={form.jenis_kabupaten ?? ''}
+                    onChange={value => {
+                        const found = jenisKabupatenOptions.find(item => item.id === value)
+                        setItemForm('jenis_kabupaten', found?.id ?? '')
+                    }}
                 />
+            </div>
+            <div className='pt-1'>
+                <BAutoComplete
+                    title='Induk Lokasi'
+                    placeholder='Cari induk lokasi (kosongkan jika tanpa induk)'
+                    options={parentOptions}
+                    getOptionLabel={item => item.nama}
+                    getOptionKey={item => item.id}
+                    filterOption={() => true}
+                    inputValue={form.ref_lokasi_nama ?? ''}
+                    onInputChange={text => setItemForm('ref_lokasi_nama', text)}
+                    onChange={item => setItemForm('ref_lokasi_id', item?.kode ?? '')}
+                >
+                    {item => (
+                        <>
+                            <span className='text-b-gray-5 font-bold'>{item.nama}</span>
+                            <span className='text-b-gray-5 text-[11px]'>{item.ref_jns_lokasi_id} - {item.kode_cepat}</span>
+                        </>
+                    )}
+                </BAutoComplete>
             </div>
 
             {saveMutation.isError && (

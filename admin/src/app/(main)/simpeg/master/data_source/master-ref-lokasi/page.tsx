@@ -25,11 +25,12 @@ const emptyForm: RefLokasiItem = {
     ref_lokasi_id: '',
     kode_cepat: '',
     ref_jns_lokasi_id: '',
+    ref_lokasi_nama: '',
+    jenis_kabupaten: '',
 }
 
 const Page = () => {
     const dataShow = useUrlStore(state => state.DataShow)
-    const { data = [], isLoading, isError, error } = useRefLokasiList()
     const deleteMutation = useDeleteRefLokasi()
 
     const [open, setOpen] = useState(false)
@@ -41,14 +42,7 @@ const Page = () => {
     const [form, setForm] = useState<RefLokasiItem>(emptyForm)
     const debouncedSearch = useDebounced(search)
 
-    const normalizedSearch = debouncedSearch.toLowerCase()
-    const filteredData = data.filter(item =>
-        item.nama.toLowerCase().includes(normalizedSearch) ||
-        item.kode.toLowerCase().includes(normalizedSearch) ||
-        item.kode_cepat.toLowerCase().includes(normalizedSearch) ||
-        item.kanreg_id.toLowerCase().includes(normalizedSearch)
-    )
-    const visibleData = filteredData.slice((pageSelect - 1) * pageLimit, pageSelect * pageLimit)
+    const { data: list, isLoading, isError, error } = useRefLokasiList(pageSelect, pageLimit, debouncedSearch)
 
     const openAddModal = () => {
         setForm(emptyForm)
@@ -102,12 +96,12 @@ const Page = () => {
                                 <th className='w-[5%] text-center'>Act</th>
                                 <th className='w-[10%] text-center'>Kode</th>
                                 <th className='w-[15%]'>Kode Cepat</th>
-                                <th className='w-[45%]'>Nama</th>
+                                <th className='w-[45%]'>Nama/Induk</th>
                                 <th className='w-[20%]'>Kanreg</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {visibleData.map((item, index) => (
+                            {list?.data.map((item, index) => (
                                 <tr key={item.id} className='poppins'>
                                     <td><p className='text-center'>{listindex(pageLimit, pageSelect, index)}</p></td>
                                     <td>
@@ -122,7 +116,10 @@ const Page = () => {
                                     </td>
                                     <td><p className='text-center'>{item.kode}</p></td>
                                     <td><p>{item.kode_cepat}</p></td>
-                                    <td><p>{item.nama}</p></td>
+                                    <td>
+                                        <p>{item.nama}</p>
+                                        <p className='text-[10px]'>{item.ref_lokasi_nama ?? '-'}</p>
+                                    </td>
                                     <td><p>{item.kanreg_id}</p></td>
                                 </tr>
                             ))}
@@ -139,7 +136,7 @@ const Page = () => {
                             setPageSelect={setPageSelect}
                             pageLimit={pageLimit}
                             pageShow={4}
-                            dataLength={filteredData.length}
+                            dataLength={list?.total ?? 0}
                             onClick={() => {}}
                         />
                     </div>
@@ -186,7 +183,6 @@ const Page = () => {
                     isEdit={isEdit}
                     form={form}
                     setForm={setForm}
-                    parentLocations={data}
                 />
             </BModal>
         </div>

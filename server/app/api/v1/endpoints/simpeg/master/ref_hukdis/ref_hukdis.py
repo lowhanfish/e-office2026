@@ -1,62 +1,120 @@
-from app.db.transaction import commit_or_raise_unique_conflict
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
-from app.db.session import get_db
-from app.api.deps import get_current_user
-from .schema import HukdisCreate, HukdisUpdate, HukdisResponse
+
+
 from app.models.simpeg.master.models import RefHukdis
-from typing import List
+from .schema import HukdisResponse, HukdisCreate, HukdisResponseList
+from app.db.session_simpeg import get_db
+from app.db.transaction import commit_or_raise_unique_conflict
+from app.api.deps import get_current_user
+
+from sqlalchemy import select, func
+from sqlalchemy.ext.asyncio import AsyncSession
+
 
 router = APIRouter()
 
-
-@router.post("/read", response_model=List[HukdisResponse])
-async def read_hukdis(db:AsyncSession = Depends(get_db)):
+@router.get("/option", response_model=list[HukdisResponse])
+async def option(
+    skip : int = 0,
+    limit : int = 100,
+    search : str | None = None,
+    db : AsyncSession = Depends(get_db)
+):
     query = select(RefHukdis)
+    if search:
+        query = query.where(RefHukdis.nama.ilike(f"%{search}%"))
+
+    query = query.order_by(RefHukdis.created_at).offset(skip).limit(limit)
+
     result = await db.execute(query)
     return result.scalars().all()
 
+
+@router.get("/read", response_model=HukdisResponseList)
+async def read(
+    skip : int = 0,
+    limit : int = 100,
+    search : str | None = None,
+    db : AsyncSession = Depends(get_db)
+):
+    query = select(RefHukdis)
+    if search:
+        query = query.where(RefHukdis.nama.ilike(f"%{search}%"))
+
+    total_query = select(func.count()).select_from(query.subquery())
+    total_result = await db.execute(total_query)
+    total = total_result.scalar_one()
+
+    query = query.order_by(RefHukdis.created_at).offset(skip).limit(limit)
+
+    result = await db.execute(query)
+    data = result.scalars().all()
+
+    return {
+        "skip" : skip,
+        "limit" : limit,
+        "total" : total,
+        "data" : data,
+    }
+
+
 @router.post("/create", response_model=HukdisResponse)
-async def create_hukdis(payload: HukdisCreate, db: AsyncSession = Depends(get_db), current_user = Depends(get_current_user)):
-    query = RefHukdis(
-        kode = payload.kode,
-        nama = payload.nama,
-        created_by = current_user.id
+async def create(
+    payload : HukdisCreate,
+    db : AsyncSession = Depends(get_db),
+    user = Depends(get_current_user)
+):
+    new_data = RefHukdis(
+        **payload.model_dump(),
+        created_by = user.id
     )
-    db.add(query)
-    await commit_or_raise_unique_conflict(db)
-    await db.refresh(query)
-    return query
 
-@router.post("/update/{id}", response_model=HukdisResponse)
-async def update_hukdis(id: str, payload: HukdisUpdate, db: AsyncSession = Depends(get_db)):
-    query = select(RefHukdis).filter(RefHukdis.id == id)
+    db.add(new_data)
+    await commit_or_raise_unique_conflict(db)
+    await db.refresh(new_data)
+    return new_data
+
+
+@router.patch("/update/{id}", response_model=HukdisResponse)
+async def update(
+    id: str,
+    payload : HukdisCreate,
+    db : AsyncSession = Depends(get_db),
+    user = Depends(get_current_user)
+):
+    query = select(RefHukdis).where(RefHukdis.id == id)
     result = await db.execute(query)
-    db_data = result.scalar_one_or_none()
+    data_db = result.scalar_one_or_none()
 
-    if not db_data:
-        raise HTTPException(status_code=404, detail="Data Tidak ditemukan")
+    if not data_db:
+        raise HTTPException(status_code=404, detail="Id dari data yang akan anda update tidak ditemukan..!")
 
-    update_data = payload.model_dump(exclude_unset=True)
-    for key, value in update_data.items():
-        if hasattr(db_data, key):
-            setattr(db_data, key, value)
+    for key, value in payload.model_dump(exclude_unset=True).items():
+        setattr(data_db, key, value)
 
     await commit_or_raise_unique_conflict(db)
-    await db.refresh(db_data)
-    return db_data
+    await db.refresh(data_db)
+    return data_db
 
-@router.post("/delete/{id}")
-async def delete_hukdis(id:str, db : AsyncSession = Depends(get_db)):
-    query = select(RefHukdis).filter(RefHukdis.id == id)
+
+@router.delete("/delete/{id}")
+async def delete(
+    id: str,
+    db : AsyncSession = Depends(get_db),
+    user = Depends(get_current_user)
+):
+    query = select(RefHukdis).where(RefHukdis.id == id)
     result = await db.execute(query)
-    db_data = result.scalar_one_or_none()
+    data_db = result.scalar_one_or_none()
 
-    if not db_data:
-        raise HTTPException(status_code=404, detail="Data tidak ditemukan")
-    
-    await db.delete(db_data)
-    await commit_or_raise_unique_conflict(db)
-    return {"message": f"Ref Hukdis {db_data.nama} berhasil dihapus"}
-    
+    if not data_db:
+        raise HTTPException(status_code=404, detail="Id dari data yang akan anda hapus tidak ditemukan..!")
+
+    nama = data_db.nama
+
+    await db.delete(data_db)
+    await db.commit()
+
+    return  {
+        "message" : f"Data Ref Jenis Hukuman Disiplin : '{nama}' berhasil dihapus"
+    }

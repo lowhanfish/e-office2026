@@ -204,6 +204,7 @@ class RefHukdis(Base):
     id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
     kode = Column(String(50), index=True, nullable=False, unique=True)
     nama = Column(String(100), nullable=False)
+    jenis_tingkat_hukuman_id = Column(CHAR(1), nullable=True, comment="R = ringan, S = sedang, B = berat")
     created_by = Column(String(50), index=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     
@@ -223,6 +224,42 @@ class RefPenugasan(Base):
     nama = Column(String(50), nullable=False)
     created_by = Column(String(50), index=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+class RefJnsKp(Base):
+    __tablename__ = "ref_jns_kp"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(3), index=True, nullable=False, unique=True)
+    nama = Column(String(60), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefJnsPengadaan(Base):
+    __tablename__ = "ref_jns_pengadaan"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(150), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefJnsPensiun(Base):
+    __tablename__ = "ref_jns_pensiun"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(50), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefJnsPemberhentian(Base):
+    __tablename__ = "ref_jns_pemberhentian"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(2), index=True, nullable=False, unique=True)
+    nama = Column(String(100), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
 
 class RefJenjangJabatanFungsional(Base): #jenjang untuk fungsional bukan struktural
     __tablename__ = "ref_jenjang_jabatan_fungsional"
@@ -266,7 +303,7 @@ class RefJabatanFungsionalUmum(Base):
 class RefJenjangJabatan(Base): #Fungsional tertentu dan Struktural
     __tablename__ = "ref_jenjang_jabatan"
     id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
-    kode = Column(String(2), index=True, nullable=False)
+    kode = Column(String(2), index=True, nullable=False, unique=True)
     nama = Column(String(100), nullable=False)
     asn_jenis_jabatan_id = Column(String(2), nullable=False)
     level_kompetensi_jabatan = Column(String(2), nullable=False)
@@ -413,9 +450,10 @@ class RefLokasi(Base):
     id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
     kode = Column(String(50), index=True, nullable=False, unique=True)
     nama = Column(String(100), nullable=False)
-    kanreg_id = Column(String(100), nullable=False)
-    ref_lokasi_id = Column(String(100), index=True, comment="id dari kolom ini sendiri (Children-parents)")
-    kode_cepat = Column(CHAR(5), index=True, nullable=True)
+    kanreg_id = Column(String(100), nullable=True)
+    ref_lokasi_id = Column(String(100), index=True, comment="kode lokasi induk dari tabel ini sendiri (Children-parents)")
+    kode_cepat = Column(String(10), index=True, nullable=True)
+    jenis_kabupaten = Column(String(5), nullable=True, comment="KOT = kota, KBP = kabupaten")
     ref_jns_lokasi_id = Column(String(50), ForeignKey("ref_jns_lokasi.kode", ondelete="CASCADE"), index=True, nullable=False, comment="dari kolom kode tabel ref_jns_lokasi")
     created_by = Column(String(50), index=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())

@@ -7,33 +7,47 @@ import { useUrlStore } from '@/store/useUrlStore'
 import type {
     RefJnsLokasiList,
     RefLokasiItem,
-    RefLokasiReadResponse,
+    RefLokasiList,
     SelectOption,
 } from './types'
 
 const queryKey = ['ref_lokasi'] as const
 
-export const useRefLokasiList = () => {
+const normalize = (item: RefLokasiItem): RefLokasiItem => ({
+    ...item,
+    kode: item.kode ?? '',
+    nama: item.nama ?? '',
+    kanreg_id: item.kanreg_id ?? '',
+    kode_cepat: item.kode_cepat ?? '',
+    ref_jns_lokasi_id: item.ref_jns_lokasi_id ?? '',
+})
+
+export const useRefLokasiList = (page: number, limit: number, search: string) => {
     const apiUrl = useUrlStore(state => state.URL.APP)
 
     return useQuery({
-        queryKey,
+        queryKey: [...queryKey, 'list', page, limit, search],
         queryFn: async () => {
-            const response = await fetchData<RefLokasiReadResponse>(
-                `${apiUrl}/api/v1/simpeg/master/ref_lokasi/read`,
+            const response = await fetchData<RefLokasiList>(
+                `${apiUrl}/api/v1/simpeg/master/ref_lokasi/read?skip=${(page - 1) * limit}&limit=${limit}&search=${encodeURIComponent(search)}`,
             )
-            const items = Array.isArray(response) ? response : response.data
 
-            return items.map(item => ({
-                ...item,
-                kode: item.kode ?? '',
-                nama: item.nama ?? '',
-                kanreg_id: item.kanreg_id ?? '',
-                kode_cepat: item.kode_cepat ?? '',
-                ref_jns_lokasi_id: item.ref_jns_lokasi_id ?? '',
-            }))
+            return { ...response, data: response.data.map(normalize) }
         },
     })
+}
+
+// pilihan lokasi induk, dicari di server karena datanya puluhan ribu baris
+export const useRefLokasiOptions = (search: string) => {
+    const apiUrl = useUrlStore(state => state.URL.APP)
+    const { data } = useQuery({
+        queryKey: [...queryKey, 'option', search],
+        queryFn: () => fetchData<RefLokasiItem[]>(
+            `${apiUrl}/api/v1/simpeg/master/ref_lokasi/option?limit=20&search=${encodeURIComponent(search)}`,
+        ),
+    })
+
+    return data ?? []
 }
 
 export const useRefJnsLokasiOptions = () => {
@@ -65,10 +79,11 @@ export const useSaveRefLokasi = () => {
             body: JSON.stringify({
                 kode: form.kode,
                 nama: form.nama,
-                kanreg_id: form.kanreg_id,
+                kanreg_id: form.kanreg_id || null,
                 ref_lokasi_id: form.ref_lokasi_id || null,
-                kode_cepat: form.kode_cepat,
+                kode_cepat: form.kode_cepat || null,
                 ref_jns_lokasi_id: form.ref_jns_lokasi_id,
+                jenis_kabupaten: form.jenis_kabupaten || null,
             }),
         }),
         onSuccess: () => {

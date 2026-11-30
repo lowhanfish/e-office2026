@@ -315,6 +315,36 @@ const routex = [
                         path:"/simpeg/master/data_source/master-ref-pendidikan",
                         children : []
                     },
+                    {
+                        title : "Master Jenis Penugasan",
+                        path:"/simpeg/master/data_source/master-ref-jns-penugasan",
+                        children : []
+                    },
+                    {
+                        title : "Master Jenis Kenaikan Pangkat",
+                        path:"/simpeg/master/data_source/master-ref-jns-kp",
+                        children : []
+                    },
+                    {
+                        title : "Master Jenis Pengadaan",
+                        path:"/simpeg/master/data_source/master-ref-jns-pengadaan",
+                        children : []
+                    },
+                    {
+                        title : "Master Jenis Pensiun",
+                        path:"/simpeg/master/data_source/master-ref-jns-pensiun",
+                        children : []
+                    },
+                    {
+                        title : "Master Jenis Pemberhentian",
+                        path:"/simpeg/master/data_source/master-ref-jns-pemberhentian",
+                        children : []
+                    },
+                    {
+                        title : "Master Jenis Hukuman Disiplin",
+                        path:"/simpeg/master/data_source/master-ref-hukdis",
+                        children : []
+                    },
                    
                 ]
             },

@@ -43,6 +43,11 @@ from . import (
     ref_taspen,
     ref_jns_mutasi,
     ref_sub_jabatan,
+    ref_jns_penugasan,
+    ref_jns_kp,
+    ref_jns_pengadaan,
+    ref_jns_pensiun,
+    ref_jns_pemberhentian,
 
 )
 
@@ -93,4 +98,9 @@ master_router.include_router(ref_kedudukan_hukum.router, prefix="/ref_kedudukan_
 master_router.include_router(ref_taspen.router, prefix="/ref_taspen")
 master_router.include_router(ref_jns_mutasi.router, prefix="/ref_jns_mutasi")
 master_router.include_router(ref_sub_jabatan.router, prefix="/ref_sub_jabatan")
+master_router.include_router(ref_jns_penugasan.router, prefix="/ref_jns_penugasan")
+master_router.include_router(ref_jns_kp.router, prefix="/ref_jns_kp")
+master_router.include_router(ref_jns_pengadaan.router, prefix="/ref_jns_pengadaan")
+master_router.include_router(ref_jns_pensiun.router, prefix="/ref_jns_pensiun")
+master_router.include_router(ref_jns_pemberhentian.router, prefix="/ref_jns_pemberhentian")
 
