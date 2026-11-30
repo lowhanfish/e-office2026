@@ -1,6 +1,6 @@
 // features/kontak/api.ts
 
-import { requestJSON } from '@/lib/api';
+import { callAPI as requestJSON } from '@/lib/api';
 
 export interface Kontak {
   id: number;

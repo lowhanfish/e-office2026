@@ -13,7 +13,7 @@ import ModalAdd from './components/ModalAdd';
 import ModalConfig from './components/ModalConfig';
 import ModalDetail from './components/ModalDetail';
 
-const page = () => {
+const Page = () => {
 
     const [textx, setTextx] = useState<string | number>("")
     const [modalDetail, setModalDetail] = useState(false);
@@ -130,5 +130,5 @@ const page = () => {
     )
 }
 
-export default page
+export default Page
 

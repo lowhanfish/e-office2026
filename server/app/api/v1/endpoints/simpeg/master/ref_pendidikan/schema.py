@@ -1,8 +1,10 @@
 from app.schemas.simpeg.master.base_schema import MasterCreate, MasterResponse, MasterUpdate
-from typing import Optional
+from pydantic import BaseModel
+from typing import List, Optional
 
 class RefPendidikanResponse(MasterResponse):
     ref_tk_pendidikan_id : str
+    ref_tk_pendidikan_nama : Optional[str] = None
     status : bool
 
 class RefPendidikanCreate(MasterCreate):
@@ -12,3 +14,9 @@ class RefPendidikanCreate(MasterCreate):
 class RefPendidikanUpdate(MasterUpdate):
     ref_tk_pendidikan_id : Optional[str] = None
     status : Optional[bool] = None
+
+class RefPendidikanResponseList(BaseModel):
+    skip : int = 0
+    limit : int = 100
+    total : int
+    data : List[RefPendidikanResponse]

@@ -41,7 +41,7 @@ export const useResponseListMaster = (skip: number, limit: number, search: strin
         queryFn: () => fetchData<ResponseListInterface>(
             `${url}/api/v1/simpeg/master/ref_jenjang_jabatan_fungsional/read/?skip=${(skip - 1) * limit}&limit=${limit}&search=${search}`
         ),
-        queryKey: ["master-jenis-riwayat", skip, limit, search]
+        queryKey: ["master-ref-jenjang-jabatan-fungsional", skip, limit, search]
     })
     return { List, isLoading, isError, error }
 }
@@ -59,7 +59,7 @@ export const useDeleteMaster = () => {
         ),
         onSuccess: () => {
             queryClient.invalidateQueries({
-                queryKey: ["master-jenis-riwayat"]
+                queryKey: ["master-ref-jenjang-jabatan-fungsional"]
             })
             swallAlert("sukses dihapus", "success")
         },
@@ -92,7 +92,7 @@ export const useCreateMaster = () => {
         ),
         onSuccess: () => {
             queryClient.invalidateQueries({
-                queryKey: ["master-jenis-riwayat"]
+                queryKey: ["master-ref-jenjang-jabatan-fungsional"]
             });
             swallAlert("sukses ditambahkan", "success")
         },
@@ -121,7 +121,7 @@ export const useUpdateMaster = () => {
             }
         ),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["master-jenis-riwayat"] })
+            queryClient.invalidateQueries({ queryKey: ["master-ref-jenjang-jabatan-fungsional"] })
             swallAlert("sukses diubah", "success")
         },
         onError: (err: any) => {

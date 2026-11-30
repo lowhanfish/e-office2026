@@ -12,15 +12,15 @@ import { ListOptionSchema } from '@/types/global'
 export const useResponseOption = (search: string) => {
     const url = useUrlStore(state => state.URL.APP)
     const { data, isLoading, isError, error } = useQuery({
-        queryFn: () => fetchData(`
-            ${url}/api/v1/simpeg/master/ref_jabfung/option?skip=0&limit=20&search=${encodeURIComponent(search)}
-        `),
-        queryKey: ["master-ref-jabfung", search]
+        queryFn: () => fetchData(
+            `${url}/api/v1/simpeg/master/ref_jabatan_struktural/option?skip=0&limit=20&search=${encodeURIComponent(search)}`
+        ),
+        queryKey: ["master-ref-jabatan-struktural", "option", search]
     })
 
     let result: ListOptionSchema = []
     if (data) {
-        result = (data as ResponseInterface[])?.map((item: any) => ({
+        result = (data as ResponseInterface[]).map((item) => ({
             id: item.kode,
             value: item.nama
         }))
@@ -38,9 +38,9 @@ export const useResponseListMaster = (skip: number, limit: number, search: strin
     const url = useUrlStore(state => state.URL.APP)
     const { data: List, isLoading, isError, error } = useQuery({
         queryFn: () => fetchData<ResponseListInterface>(
-            `${url}/api/v1/simpeg/master/ref_jabfung/read/?skip=${(skip - 1) * limit}&limit=${limit}&search=${search}`
+            `${url}/api/v1/simpeg/master/ref_jabatan_struktural/read/?skip=${(skip - 1) * limit}&limit=${limit}&search=${encodeURIComponent(search)}`
         ),
-        queryKey: ["master-jenis-jabatan-umum", skip, limit, search]
+        queryKey: ["master-ref-jabatan-struktural", skip, limit, search]
     })
     return { List, isLoading, isError, error }
 }
@@ -51,18 +51,18 @@ export const useDeleteMaster = () => {
     const queryClient = useQueryClient()
     const deleteMutation = useMutation({
         mutationFn: (id: string) => fetchData(
-            `${url}/api/v1/simpeg/master/ref_jabfung/delete/${id}`,
+            `${url}/api/v1/simpeg/master/ref_jabatan_struktural/delete/${id}`,
             {
                 method: "DELETE"
             }
         ),
         onSuccess: () => {
             queryClient.invalidateQueries({
-                queryKey: ["master-jenis-jabatan-umum"]
+                queryKey: ["master-ref-jabatan-struktural"]
             })
             swallAlert("sukses dihapus", "success")
         },
-        onError: (err: any) => {
+        onError: () => {
             swallAlert("gagal dihapus", "error")
         }
     })
@@ -80,7 +80,7 @@ export const useCreateMaster = () => {
 
     const createMutation = useMutation({
         mutationFn: (body: ResponseInterface) => fetchData(
-            `${url}/api/v1/simpeg/master/ref_jabfung/create`,
+            `${url}/api/v1/simpeg/master/ref_jabatan_struktural/create`,
             {
                 method: "POST",
                 body: JSON.stringify(body),
@@ -91,11 +91,11 @@ export const useCreateMaster = () => {
         ),
         onSuccess: () => {
             queryClient.invalidateQueries({
-                queryKey: ["master-jenis-jabatan-umum"]
+                queryKey: ["master-ref-jabatan-struktural"]
             });
             swallAlert("sukses ditambahkan", "success")
         },
-        onError: (err: any) => {
+        onError: (err: Error) => {
             swallAlert(`gagal ditambahkan : ${err}`, "error")
         }
     })
@@ -110,7 +110,7 @@ export const useUpdateMaster = () => {
 
     const updateMutation = useMutation({
         mutationFn: ({ body, id }: { body: ResponseInterface, id: string }) => fetchData(
-            `${url}/api/v1/simpeg/master/ref_jabfung/update/${id}`,
+            `${url}/api/v1/simpeg/master/ref_jabatan_struktural/update/${id}`,
             {
                 method: "PATCH",
                 body: JSON.stringify(body),
@@ -120,10 +120,10 @@ export const useUpdateMaster = () => {
             }
         ),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["master-jenis-jabatan-umum"] })
+            queryClient.invalidateQueries({ queryKey: ["master-ref-jabatan-struktural"] })
             swallAlert("sukses diubah", "success")
         },
-        onError: (err: any) => {
+        onError: (err: Error) => {
             swallAlert(`gagal diubah : ${err}`, "error")
         }
     })

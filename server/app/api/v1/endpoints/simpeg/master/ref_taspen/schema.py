@@ -1,4 +1,4 @@
-from app.schemas.simpeg.master.base_schema import MasterCreate, MasterResponse, MasterResponseList
+from app.schemas.simpeg.master.base_schema import MasterCreate, MasterResponse
 from pydantic import BaseModel
 from typing import List
 
@@ -10,7 +10,7 @@ class RefTaspenCreate(MasterCreate):
     ktua_id : str
 
 
-class RefTaspenResponse(BaseModel):
+class RefTaspenResponseList(BaseModel):
     skip : int = 0
     limit : int = 100
     total : int

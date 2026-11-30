@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 
 from app.models.simpeg.master.models import RefTaspenId
-from .schema import RefTaspenResponse, RefTaspenCreate, MasterResponseList
+from .schema import RefTaspenCreate
 from app.db.session_simpeg import get_db
 from app.api.deps import get_current_user
 

@@ -2,32 +2,40 @@ from app.db.transaction import commit_or_raise_unique_conflict
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy import func
 from typing import List
 
 from app.db.session import get_db
 from app.api.deps import get_current_user
-from .schema import RefKPPNCreate, RefKPPNResponse, RefKPPNUpdate
+from .schema import RefKPPNCreate, RefKPPNResponse, RefKPPNUpdate, RefKPPNResponseList
 from app.models.simpeg.master.models import RefKPPN
 
 router = APIRouter()
 
-@router.get("/read", response_model=List[RefKPPNResponse])
-async def read_ref_kppn(db:AsyncSession=Depends(get_db)):
-    """
-    ## Mengambil semua List Ref KPPN
-    Membaca data Ref KPPN baru dari sistem.
-
-    **Parameter:**
-    - `search`   : String, Untuk mencari data value dari Ref KPPN.
-    - `page_start`: Int, Data page pertama akses page.
-    - `page_limit` : Int, Jumlah data yang ditarik.
-
-    **Error yang mungkin terjadi:**
-    - `422`: Jika format input tidak sesuai skema.
-    """
+@router.get("/read", response_model=RefKPPNResponseList)
+async def read(
+    skip : int = 0,
+    limit : int = 100,
+    search : str | None = None,
+    db : AsyncSession = Depends(get_db)
+):
     query = select(RefKPPN)
+    if search:
+        query = query.where(RefKPPN.nama.ilike(f"%{search}%"))
+
+    total_query = select(func.count()).select_from(query.subquery())
+    total_result = await db.execute(total_query)
+    total = total_result.scalar_one()
+
+    query = query.order_by(RefKPPN.created_at, RefKPPN.kode).offset(skip).limit(limit)
     result = await db.execute(query)
-    return result.scalars().all()
+
+    return {
+        "skip" : skip,
+        "limit" : limit,
+        "total" : total,
+        "data" : result.scalars().all(),
+    }
 
 
 @router.post("/create", response_model=RefKPPNResponse)

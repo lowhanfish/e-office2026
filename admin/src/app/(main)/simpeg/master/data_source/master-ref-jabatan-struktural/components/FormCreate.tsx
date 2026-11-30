@@ -7,13 +7,15 @@ import { ResponseInterface } from "../types"
 import { useCreateMaster, useUpdateMaster } from '../hooks/crud';
 
 
-import { useResponseOption as useResponseOptionJenjangJabfung } from "../../master-ref-jenjang-jabatan-fungsional/hooks/crud"
-import { useResponseOption as useResponseOptionKelJabatan } from "../../master-kel-jabatan/hooks/crud"
-
+import { useResponseOption as useResponseOptionUnor } from "../../master-ref-unor/hooks/crud"
+import { useResponseList as useResponseListEsselon } from "../../master-esselon/hooks/crud"
 
 import BAutoComplete from '@/components/items/BAutoComplete'
 
-import { StatusJabfung } from "@/constants/instansi"
+const listStatus = [
+    { id: "true", value: "Aktif" },
+    { id: "false", value: "Tidak Aktif" },
+]
 
 interface FormCreateProps {
     setClose: Dispatch<SetStateAction<boolean>>,
@@ -27,14 +29,17 @@ const FormAdd = ({ setClose, isEdit, form, setForm }: FormCreateProps) => {
     const createMaster = useCreateMaster()
     const updateMaster = useUpdateMaster()
 
-    const listStatusJabfung = StatusJabfung
-    const { List: listJenjang } = useResponseOptionJenjangJabfung()
-    const { List: listKelJabatan } = useResponseOptionKelJabatan(form.ref_kel_jabatan_nama)
+    const { List: listUnor } = useResponseOptionUnor(form.ref_unor_nama ?? "")
+    const { List: dataEsselon } = useResponseListEsselon(1, 100, "")
+    const listEsselon = (dataEsselon?.data ?? []).map((item) => ({
+        id: item.kode,
+        value: `${item.nama} (${item.kode})`
+    }))
 
-    const setItemForm = (key: keyof ResponseInterface, value: string | number) => {
+    const setItemForm = <K extends keyof ResponseInterface>(key: K, value: ResponseInterface[K]) => {
         setForm((prev) => ({
             ...prev,
-            [key]: String(value)
+            [key]: value
         }))
     }
 
@@ -44,12 +49,13 @@ const FormAdd = ({ setClose, isEdit, form, setForm }: FormCreateProps) => {
             kode: '',
             nama: '',
             kode_cepat: '',
-            bup_usia: 0,
-            ref_kel_jabatan_id: '',
-            jenjang: '',
-            status: '',
-            ref_kel_jabatan_nama: '',
-            jenjang_nama: '',
+            ref_esselon_id: null,
+            ref_unor_id: null,
+            status: true,
+            ref_esselon_nama: null,
+            ref_unor_nama: null,
+            ref_unor_parent_nama: null,
+            sub_unit_kerja_nama: null,
             created_by: "",
             created_at: "",
         })
@@ -78,7 +84,7 @@ const FormAdd = ({ setClose, isEdit, form, setForm }: FormCreateProps) => {
                     type='text'
                     value={form.kode}
                     onChange={(value) => {
-                        setItemForm('kode', value)
+                        setItemForm('kode', String(value))
                     }}
                 />
             </div>
@@ -89,67 +95,56 @@ const FormAdd = ({ setClose, isEdit, form, setForm }: FormCreateProps) => {
                     type='text'
                     value={form.nama}
                     onChange={(value) => {
-                        setItemForm('nama', value)
+                        setItemForm('nama', String(value))
+                    }}
+                />
+            </div>
+            <div className='pt-1'>
+                <BInput
+                    title='Kode Cepat'
+                    placeholder='Kode Cepat'
+                    type='text'
+                    value={form.kode_cepat}
+                    onChange={(value) => {
+                        setItemForm('kode_cepat', String(value))
                     }}
                 />
             </div>
             <div className='pt-1 flex gap-2'>
                 <BInputSelect
-                    title='Status Jabatan Struktural'
-                    datavalue={form.status}
-                    options={listStatusJabfung}
+                    title='Status'
+                    datavalue={String(form.status)}
+                    options={listStatus}
                     onChange={(value) => {
-                        console.log(value)
-                        setItemForm('status', value)
+                        setItemForm('status', value === "true")
                     }}
                 />
 
-                <BInput
-                    title='Batas Usia Pensiun'
-                    placeholder='BUP'
-                    type='number'
-                    value={form.bup_usia}
+                <BInputSelect
+                    title='Eselon'
+                    datavalue={form.ref_esselon_id ?? ""}
+                    options={listEsselon}
                     onChange={(value) => {
-                        setItemForm('bup_usia', value)
+                        // pilihan judul "- Pilih Eselon" disimpan sebagai kosong (null)
+                        const found = listEsselon.find((item) => item.id === value)
+                        setItemForm('ref_esselon_id', found?.id ?? null)
                     }}
                 />
-            </div>
-            <div className='pt-1'>
-                <BAutoComplete
-                    title="Jenjang Jabfung"
-                    placeholder="Cari Jenjang Jabfung..."
-                    options={listJenjang}
-                    getOptionLabel={(item) => item.value}
-                    getOptionKey={(item) => item.id}
-                    inputValue={form.jenjang_nama ?? ""}
-                    onInputChange={(text) => {
-                        setItemForm("jenjang_nama", text)
-                    }}
-                    onChange={(item) => {
-                        setItemForm("jenjang", item?.id ?? "")
-                    }}
-                >
-                    {(item) => (
-                        <>
-                            <span className="text-b-gray-5 font-bold">[{item.id}]-{item.value}</span>
-                        </>
-                    )}
-                </BAutoComplete>
             </div>
 
             <div className='pt-1'>
                 <BAutoComplete
-                    title="Kel Jabatan"
-                    placeholder="Cari Kel Jabatan..."
-                    options={listKelJabatan}
+                    title="Unit Organisasi (Unor)"
+                    placeholder="Cari Unor..."
+                    options={listUnor}
                     getOptionLabel={(item) => item.value}
                     getOptionKey={(item) => item.id}
-                    inputValue={form.ref_kel_jabatan_nama ?? ""}
+                    inputValue={form.ref_unor_nama ?? ""}
                     onInputChange={(text) => {
-                        setItemForm("ref_kel_jabatan_nama", text)
+                        setItemForm("ref_unor_nama", text)
                     }}
                     onChange={(item) => {
-                        setItemForm("ref_kel_jabatan_id", item?.id ?? "")
+                        setItemForm("ref_unor_id", item?.id ?? null)
                     }}
                 >
                     {(item) => (

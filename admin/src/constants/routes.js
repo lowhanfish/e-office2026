@@ -256,8 +256,18 @@ const routex = [
                         children : []
                     },
                     {
+                        title : "Master Referensi Jabatan Struktural",
+                        path:"/simpeg/master/data_source/master-ref-jabatan-struktural",
+                        children : []
+                    },
+                    {
                         title : "Master Kelas Jabatan",
                         path:"/simpeg/master/data_source/master-kel-jabatan",
+                        children : []
+                    },
+                    {
+                        title : "Master Referensi Sub Jabatan",
+                        path:"/simpeg/master/data_source/master-ref-sub-jabatan",
                         children : []
                     },
                     {
@@ -278,6 +288,31 @@ const routex = [
                     {
                         title : "Master Referensi Taspen",
                         path:"/simpeg/master/data_source/master-ref-taspen",
+                        children : []
+                    },
+                    {
+                        title : "Master Referensi Jenis Mutasi",
+                        path:"/simpeg/master/data_source/master-ref-jns-mutasi",
+                        children : []
+                    },
+                    {
+                        title : "Master Referensi KPKN",
+                        path:"/simpeg/master/data_source/master-ref-kpkn",
+                        children : []
+                    },
+                    {
+                        title : "Master Referensi KPPN",
+                        path:"/simpeg/master/data_source/master-ref-kppn",
+                        children : []
+                    },
+                    {
+                        title : "Master Referensi Tingkat Pendidikan",
+                        path:"/simpeg/master/data_source/master-ref-tk-pendidikan",
+                        children : []
+                    },
+                    {
+                        title : "Master Referensi Pendidikan",
+                        path:"/simpeg/master/data_source/master-ref-pendidikan",
                         children : []
                     },
                    

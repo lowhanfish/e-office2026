@@ -188,6 +188,17 @@ class KelJabatan(Base):
     ref_jabatan_fungsional = relationship("RefJabatanFungsional", back_populates="ref_kel_jabatan_rel")
 
 
+class RefSubJabatan(Base):
+    __tablename__ = "ref_sub_jabatan"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(String(50), index=True, nullable=False, unique=True)
+    ref_kel_jabatan_id = Column(CHAR(50), ForeignKey("ref_kel_jabatan.kode"), index=True, nullable=False, comment="dari kolom kode tabel ref_kel_jabatan")
+    nama = Column(String(150), nullable=False)
+    status = Column(Boolean, nullable=False, default=True)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
 class RefHukdis(Base):
     __tablename__ = "ref_hukdis"
     id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
@@ -444,6 +455,15 @@ class RefTaspenId(Base):
     ktua_id = Column(String(50), nullable=False)
     created_by = Column(String(50), index=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+class RefJnsMutasi(Base):
+    __tablename__ = "ref_jns_mutasi"
+    id = Column(String(50), primary_key=True, index=True, default=lambda:str(uuid.uuid4()))
+    kode = Column(CHAR(2), index=True, nullable=False, unique=True)
+    nama = Column(String(25), nullable=False)
+    created_by = Column(String(50), index=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
 
 
 

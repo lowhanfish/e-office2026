@@ -1,35 +1,59 @@
 from app.db.transaction import commit_or_raise_unique_conflict
 from fastapi import APIRouter, Depends, HTTPException
-from .schema import RefPendidikanCreate, RefPendidikanResponse, RefPendidikanUpdate
-from typing import List
+from .schema import RefPendidikanCreate, RefPendidikanResponse, RefPendidikanUpdate, RefPendidikanResponseList
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import get_db
 from app.api.deps import get_current_user
 from sqlalchemy.future import select
-from app.models.simpeg.master.models import RefPendidikan
+from sqlalchemy import func
+from app.models.simpeg.master.models import RefPendidikan, RefTKPendidikan
 
 
 router = APIRouter()
 
-@router.get("/read", response_model=List[RefPendidikanResponse])
-async def read_ref_pendidikan(db:AsyncSession = Depends(get_db)):
+@router.get("/read", response_model=RefPendidikanResponseList)
+async def read_ref_pendidikan(
+    skip : int = 0,
+    limit : int = 100,
+    search : str | None = None,
+    db : AsyncSession = Depends(get_db)
+):
 
     """
-    ## Mengambil semua List Ref Pendidikan
-    Membaca data Ref Pendidikan baru dari sistem.
+    ## Mengambil List Ref Pendidikan (per halaman)
 
     **Parameter:**
-    - `search`   : String, Untuk mencari data value dari Ref Pendidikan.
-    - `page_start`: Int, Data page pertama akses page.
-    - `page_limit` : Int, Jumlah data yang ditarik.
+    - `skip`   : Int, jumlah data yang dilewati.
+    - `limit`  : Int, jumlah data yang ditarik.
+    - `search` : String, mencari berdasarkan nama pendidikan.
 
     **Error yang mungkin terjadi:**
     - `422`: Jika format input tidak sesuai skema.
     """
 
-    query = select(RefPendidikan)
+    query = select(
+        *RefPendidikan.__table__.c,
+        RefTKPendidikan.nama.label("ref_tk_pendidikan_nama")
+    )
+    query = query.outerjoin(RefTKPendidikan, RefTKPendidikan.kode == RefPendidikan.ref_tk_pendidikan_id)
+
+    if search:
+        query = query.where(RefPendidikan.nama.ilike(f"%{search}%"))
+
+    total_query = select(func.count()).select_from(query.subquery())
+    total_result = await db.execute(total_query)
+    total = total_result.scalar_one()
+
+    query = query.order_by(RefPendidikan.created_at, RefPendidikan.kode).offset(skip).limit(limit)
     result = await db.execute(query)
-    return result.scalars().all()
+
+    return {
+        "skip" : skip,
+        "limit" : limit,
+        "total" : total,
+        "data" : result.mappings().all(),
+    }
+
 
 @router.post("/create", response_model=RefPendidikanResponse)
 async def create_ref_pendidikan(payload: RefPendidikanCreate, db: AsyncSession = Depends(get_db), current_user = Depends(get_current_user)):

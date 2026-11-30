@@ -2,16 +2,17 @@ export interface CreateInterface {
   kode: string;
   nama: string;
   kode_cepat: string;
-  bup_usia: number;
-  ref_kel_jabatan_id: string;
-  jenjang: string;
-  status: string;
+  ref_esselon_id: string | null;
+  ref_unor_id: string | null;
+  status: boolean;
 }
 
 export interface ResponseInterface extends CreateInterface {
   id: string;
-  ref_kel_jabatan_nama: string;
-  jenjang_nama: string;
+  ref_esselon_nama: string | null;
+  ref_unor_nama: string | null;
+  ref_unor_parent_nama: string | null;
+  sub_unit_kerja_nama: string | null;
   created_by: string;
   created_at: string;
 }

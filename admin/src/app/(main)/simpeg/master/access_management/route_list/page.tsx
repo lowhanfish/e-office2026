@@ -14,7 +14,7 @@ import ModalDetail from './components/ModalDetail';
 import routex from '@/constants/routes';
 
 
-const page = () => {
+const Page = () => {
 
     const [textx, setTextx] = useState<string | number>("")
     const [modalDetail, setModalDetail] = useState(false);
@@ -104,7 +104,7 @@ const page = () => {
     )
 }
 
-export default page
+export default Page
 
 type dataProps = {
     title: string,

@@ -36,12 +36,13 @@ const InputData = () => {
         kode: '',
         nama: '',
         kode_cepat: '',
-        bup_usia: 0,
-        ref_kel_jabatan_id: '',
-        jenjang: '',
-        status: '',
-        ref_kel_jabatan_nama: '',
-        jenjang_nama: '',
+        ref_esselon_id: null,
+        ref_unor_id: null,
+        status: true,
+        ref_esselon_nama: null,
+        ref_unor_nama: null,
+        ref_unor_parent_nama: null,
+        sub_unit_kerja_nama: null,
         created_at: "user.id",
         created_by: "user.id"
     })
@@ -50,20 +51,7 @@ const InputData = () => {
     const deleteMutation = useDeleteMaster()
 
     const selectItem = (item: ResponseInterface) => {
-        setForm({
-            id: item.id,
-            kode: item.kode,
-            nama: item.nama,
-            kode_cepat: item.kode_cepat,
-            bup_usia: item.bup_usia,
-            ref_kel_jabatan_id: item.ref_kel_jabatan_id,
-            jenjang: item.jenjang,
-            status: item.status,
-            ref_kel_jabatan_nama: item.ref_kel_jabatan_nama,
-            jenjang_nama: item.jenjang_nama,
-            created_by: item.created_by,
-            created_at: item.created_at,
-        })
+        setForm({ ...item })
     }
 
     const emptyForm = () => {
@@ -72,12 +60,13 @@ const InputData = () => {
             kode: '',
             nama: '',
             kode_cepat: '',
-            bup_usia: 0,
-            ref_kel_jabatan_id: '',
-            jenjang: '',
-            status: '',
-            ref_kel_jabatan_nama: '',
-            jenjang_nama: '',
+            ref_esselon_id: null,
+            ref_unor_id: null,
+            status: true,
+            ref_esselon_nama: null,
+            ref_unor_nama: null,
+            ref_unor_parent_nama: null,
+            sub_unit_kerja_nama: null,
             created_by: "",
             created_at: "",
         })
@@ -134,8 +123,8 @@ const InputData = () => {
                                     <th className='w-[5%] text-center'>No</th>
                                     <th className='w-[5%] text-center'>Act</th>
                                     <th className='w-[20%] text-center'>Kode Cepat / Kode</th>
-                                    <th className='w-[35%]'>Nama/Status/BUP</th>
-                                    <th className='w-[35%] text-center'>Kel Jabatan/Jenjang</th>
+                                    <th className='w-[35%]'>Nama/Status</th>
+                                    <th className='w-[35%] text-center'>Eselon/Unit Organisasi</th>
                                 </tr>
                             </thead>
 
@@ -158,12 +147,13 @@ const InputData = () => {
                                         </td>
                                         <td className=''>
                                             <p className='font-bold'>{item.nama}</p>
-                                            <p className='text-[10px]'><b>Status :</b> ({item.status})</p>
-                                            <p className='text-[10px]'><b>BUP :</b> ({item.bup_usia})</p>
+                                            <p className='text-[10px]'><b>Status :</b> {item.status ? 'Aktif' : 'Tidak Aktif'}</p>
                                         </td>
                                         <td className=''>
-                                            <p className='font-bold'>{item.ref_kel_jabatan_nama}</p>
-                                            <p className='text-[10px]'><b>Jenjang :</b> {item.jenjang_nama}</p>
+                                            <p className='font-bold'>{item.ref_unor_nama ?? '-'}</p>
+                                            <p className='text-[10px]'><b>Eselon :</b> {item.ref_esselon_nama ?? '-'}</p>
+                                            <p className='text-[10px]'><b>Unor Induk :</b> {item.ref_unor_parent_nama ?? '-'}</p>
+                                            <p className='text-[10px]'><b>Sub Unit Kerja :</b> {item.sub_unit_kerja_nama ?? '-'}</p>
                                         </td>
                                     </tr>
                                 ))}

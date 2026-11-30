@@ -1,34 +1,60 @@
 from app.db.transaction import commit_or_raise_unique_conflict
 from fastapi import APIRouter, Depends, HTTPException
 from typing import List
-from .schema import RefTKPendidikanCreate, RefTKPendidikanResponse, RefTKPendidikanUpdate
+from .schema import RefTKPendidikanCreate, RefTKPendidikanResponse, RefTKPendidikanUpdate, RefTKPendidikanResponseList
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import get_db
 from app.api.deps import get_current_user
 from sqlalchemy.future import select
+from sqlalchemy import func
 from app.models.simpeg.master.models import RefTKPendidikan
 
 router = APIRouter()
 
 
 
-@router.get("/read", response_model=List[RefTKPendidikanResponse])
-async def read_ref_tk_pendidikan(db:AsyncSession = Depends(get_db)):
-    """
-    ## Mengambil semua List Ref Tk Pendidikan
-    Membaca data Ref Tk Pendidikan baru dari sistem.
-
-    **Parameter:**
-    - `search`   : String, Untuk mencari data value dari Ref Tk Pendidikan.
-    - `page_start`: Int, Data page pertama akses page.
-    - `page_limit` : Int, Jumlah data yang ditarik.
-
-    **Error yang mungkin terjadi:**
-    - `422`: Jika format input tidak sesuai skema.
-    """
+@router.get("/option", response_model=List[RefTKPendidikanResponse])
+async def option(
+    skip : int = 0,
+    limit : int = 100,
+    search : str | None = None,
+    db : AsyncSession = Depends(get_db)
+):
     query = select(RefTKPendidikan)
+    if search:
+        query = query.where(RefTKPendidikan.nama.ilike(f"%{search}%"))
+
+    query = query.order_by(RefTKPendidikan.kode).offset(skip).limit(limit)
+
     result = await db.execute(query)
     return result.scalars().all()
+
+
+@router.get("/read", response_model=RefTKPendidikanResponseList)
+async def read(
+    skip : int = 0,
+    limit : int = 100,
+    search : str | None = None,
+    db : AsyncSession = Depends(get_db)
+):
+    query = select(RefTKPendidikan)
+    if search:
+        query = query.where(RefTKPendidikan.nama.ilike(f"%{search}%"))
+
+    total_query = select(func.count()).select_from(query.subquery())
+    total_result = await db.execute(total_query)
+    total = total_result.scalar_one()
+
+    query = query.order_by(RefTKPendidikan.created_at, RefTKPendidikan.kode).offset(skip).limit(limit)
+    result = await db.execute(query)
+
+    return {
+        "skip" : skip,
+        "limit" : limit,
+        "total" : total,
+        "data" : result.scalars().all(),
+    }
+
 
 @router.post("/create", response_model=RefTKPendidikanResponse)
 async def create_ref_tk_pendidikan(payload: RefTKPendidikanCreate, db: AsyncSession = Depends(get_db), current_user = Depends(get_current_user)):

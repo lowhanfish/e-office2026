@@ -11,23 +11,6 @@ from typing import List
 router = APIRouter()
 
 
-@router.get("/")
-async def root():
-    """
-    Mengambil semua data master Jenis Hukuman Disiplin
-    """
-    return {
-        "status": "success",
-        "module": "Simpeg",
-        "category": "Hukuman Disiplin",
-        "data": [
-            {"id": 1, "nama": "xxxxx"},
-            {"id": 2, "nama": "yyyyy"}
-        ]
-    }
-
-
-
 @router.post("/read", response_model=List[HukdisResponse])
 async def read_hukdis(db:AsyncSession = Depends(get_db)):
     query = select(RefHukdis)
