@@ -20,35 +20,50 @@ const routex = [
         children : [
             {
                 title : "Biodata Pegawai",
-                path:"/",
+                path:"/simpeg/riwayat/biodata",
                 children : []
             },
             {
-                title : "Kartu Pegawai",
-                path:"/",
+                title : "Riwayat Jabatan",
+                path:"/simpeg/riwayat/jabatan",
                 children : []
             },
             {
-                title : "Riwayat Kinerja Periodik",
-                path:"/",
+                title : "Riwayat Keluarga",
+                path:"/simpeg/riwayat/keluarga",
                 children : []
             },
             {
-                title : "Data Keluarga",
-                path:"/",
-                children : [
-                    {
-                        title : "Data Anak",
-                        path:"/",
-                        children : []
-                    },
-                    {
-                        title : "Data Pasangan",
-                        path:"/",
-                        children : []
-                    },
-                ]
+                title : "Riwayat Organisasi",
+                path:"/simpeg/riwayat/organisasi",
+                children : []
             },
+            {
+                title : "Riwayat Pendidikan",
+                path:"/simpeg/riwayat/pendidikan",
+                children : []
+            },
+            {
+                title : "Riwayat Diklat Struktural",
+                path:"/simpeg/riwayat/diklat_struktural",
+                children : []
+            },
+            {
+                title : "Riwayat Profesi",
+                path:"/simpeg/riwayat/profesi",
+                children : []
+            },
+            {
+                title : "Riwayat Sertifikasi",
+                path:"/simpeg/riwayat/sertifikasi",
+                children : []
+            },
+            {
+                title : "Riwayat Pangkat/Gol",
+                path:"/simpeg/riwayat/pangkat_gol",
+                children : []
+            },
+            
         ]
     },
     {

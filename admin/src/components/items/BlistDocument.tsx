@@ -23,12 +23,15 @@ const BlistDocument = ({ icon, title, subtitle, stamp, onClick }: BlistDocumentP
                     )
                 }
 
+                <p className='text-[10px]'>Kepala Bidang Pengembangan dan Pengelolaan Aplikasi</p>
+
                 {
                     subtitle && (
-                        <p >{subtitle ?? 'Empty Subtitle'}</p>
+                        <p className='text-yellow-600'>{subtitle ?? 'Empty Subtitle'}</p>
 
                     )
                 }
+
 
                 {
                     stamp && (

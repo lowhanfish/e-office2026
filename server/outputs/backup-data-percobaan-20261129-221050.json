@@ -1,0 +1,264 @@
+{
+  "ref_lokasi": [
+    {
+      "id": "d5329f64-8a6b-4205-a4a6-a0c9b5c021c7",
+      "kode": "12",
+      "nama": "aaaaa",
+      "kanreg_id": "12",
+      "ref_lokasi_id": null,
+      "kode_cepat": "43",
+      "ref_jns_lokasi_id": "01",
+      "created_by": "3786b407-7685-4f0a-b5ea-ad59f58fbf65",
+      "created_at": "2026-09-17 13:29:00",
+      "jenis_kabupaten": null
+    }
+  ],
+  "ref_jns_lokasi": [
+    {
+      "id": "23a54040-3585-46fb-9c74-aabaf9211cf9",
+      "kode": "05",
+      "nama": "Jabatan-04",
+      "created_by": "3786b407-7685-4f0a-b5ea-ad59f58fbf65",
+      "created_at": "2026-10-13 23:31:11"
+    },
+    {
+      "id": "733e9a05-fcfc-4e0d-92c3-df2080d5fabb",
+      "kode": "01",
+      "nama": "aaaaxc",
+      "created_by": "user.id",
+      "created_at": "2026-07-28 22:39:32"
+    },
+    {
+      "id": "9062f3da-6270-49c1-ae13-3b3f083beb2d",
+      "kode": "04",
+      "nama": "Jabatan-04",
+      "created_by": "3786b407-7685-4f0a-b5ea-ad59f58fbf65",
+      "created_at": "2026-10-13 23:30:51"
+    },
+    {
+      "id": "9b2ed7cb-ba56-4a22-816f-8d7feb233f26",
+      "kode": "03",
+      "nama": "Jabatan 03",
+      "created_by": "3786b407-7685-4f0a-b5ea-ad59f58fbf65",
+      "created_at": "2026-10-13 23:29:52"
+    }
+  ],
+  "ref_pendidikan": [
+    {
+      "id": "5a94bdda-6dec-415d-a579-7ed9837dc294",
+      "ref_tk_pendidikan_id": "01",
+      "nama": "Ref Pendidikan 02",
+      "status": 0,
+      "created_by": "user.id",
+      "created_at": "2026-06-07 09:20:50",
+      "kode": "02"
+    },
+    {
+      "id": "76bf7ef1-2dcf-4985-b105-137a68889f0a",
+      "ref_tk_pendidikan_id": "01",
+      "nama": "Ref Pendidikan 01",
+      "status": 0,
+      "created_by": "user.id",
+      "created_at": "2026-06-07 09:21:05",
+      "kode": "01"
+    }
+  ],
+  "ref_tk_pendidikan": [
+    {
+      "id": "e1601e48-2df2-4fe5-ae19-b3539d742884",
+      "kode": "01",
+      "nama": "REF Tk Pendidikan 01",
+      "group_tk_pend_nm": "Group Tk Pendidikan 01",
+      "keterangan": "Keterangan Tk Pendidikan 01",
+      "created_by": "user.id",
+      "created_at": "2026-06-06 22:21:41"
+    }
+  ],
+  "ref_agama": [
+    {
+      "id": "15fe63ec-7466-4b3a-92fe-54f732602ce0",
+      "kode": "04",
+      "nama": "xxxxx",
+      "created_by": "3786b407-7685-4f0a-b5ea-ad59f58fbf65",
+      "created_at": "2026-09-17 19:57:13"
+    },
+    {
+      "id": "29698205-6475-4056-8851-ff8298562bd6",
+      "kode": "07",
+      "nama": "aaaaa",
+      "created_by": "3786b407-7685-4f0a-b5ea-ad59f58fbf65",
+      "created_at": "2026-09-17 19:57:32"
+    },
+    {
+      "id": "33a2d58f-36b6-489f-96a8-3abc858b00e1",
+      "kode": "02",
+      "nama": "Kristen",
+      "created_by": "3786b407-7685-4f0a-b5ea-ad59f58fbf65",
+      "created_at": "2026-09-17 19:56:21"
+    },
+    {
+      "id": "34349e9f-6b39-4273-97e0-4bf6ae7fef08",
+      "kode": "08",
+      "nama": "bbbbb",
+      "created_by": "3786b407-7685-4f0a-b5ea-ad59f58fbf65",
+      "created_at": "2026-09-17 19:57:38"
+    },
+    {
+      "id": "47791aee-b92f-4ca9-8aff-1a85ed3acd35",
+      "kode": "09",
+      "nama": "ccccc",
+      "created_by": "3786b407-7685-4f0a-b5ea-ad59f58fbf65",
+      "created_at": "2026-09-17 19:57:44"
+    },
+    {
+      "id": "d3a5cb0c-c175-4c89-9911-0a9942bd61db",
+      "kode": "06",
+      "nama": "zzzz",
+      "created_by": "3786b407-7685-4f0a-b5ea-ad59f58fbf65",
+      "created_at": "2026-09-17 19:57:26"
+    },
+    {
+      "id": "e41877c2-aaad-4622-baf9-bc95594427e1",
+      "kode": "03",
+      "nama": "Katolik",
+      "created_by": "3786b407-7685-4f0a-b5ea-ad59f58fbf65",
+      "created_at": "2026-09-17 19:56:36"
+    },
+    {
+      "id": "e6ec1b8c-71d5-43fb-ab0f-d4b699f9e899",
+      "kode": "01",
+      "nama": "Islam",
+      "created_by": "string",
+      "created_at": "2026-09-17 11:50:00"
+    },
+    {
+      "id": "f7773d7e-3931-4c61-a224-2d05bb884ef8",
+      "kode": "05",
+      "nama": "yyyy",
+      "created_by": "3786b407-7685-4f0a-b5ea-ad59f58fbf65",
+      "created_at": "2026-09-17 19:57:19"
+    }
+  ],
+  "ref_golongan": [
+    {
+      "id": "3d46b7af-fd30-44ea-9875-b802c373e912",
+      "kode": "02",
+      "nama": "N02",
+      "nama_pangkat": "Nama Pangkat 02",
+      "gol_pppk": "G02",
+      "created_by": "user.id",
+      "created_at": "2026-06-23 23:19:22"
+    },
+    {
+      "id": "59474fee-2f53-4690-bdc5-bef91ad20979",
+      "kode": "07",
+      "nama": "N07",
+      "nama_pangkat": "Nama Pangkat 07",
+      "gol_pppk": "G07",
+      "created_by": "user.id",
+      "created_at": "2026-06-23 23:20:40"
+    },
+    {
+      "id": "5f6dedaa-3049-41f8-928e-9e4a0c8a8629",
+      "kode": "06",
+      "nama": "N06",
+      "nama_pangkat": "Nama Pangkat 06",
+      "gol_pppk": "G06",
+      "created_by": "user.id",
+      "created_at": "2026-06-23 23:20:34"
+    },
+    {
+      "id": "7846d73f-f197-4475-bfbc-e83f93b3a2b6",
+      "kode": "05",
+      "nama": "N05",
+      "nama_pangkat": "Nama Pangkat 05",
+      "gol_pppk": "G05",
+      "created_by": "user.id",
+      "created_at": "2026-06-23 23:20:27"
+    },
+    {
+      "id": "7d9ef6da-5d4f-4c42-9fba-5b040864c2ad",
+      "kode": "04",
+      "nama": "N04",
+      "nama_pangkat": "Nama Pangkat 04",
+      "gol_pppk": "G04",
+      "created_by": "user.id",
+      "created_at": "2026-06-23 23:20:19"
+    },
+    {
+      "id": "b47ccf77-249b-40d4-a04e-a369eba6ebfd",
+      "kode": "09",
+      "nama": "N09",
+      "nama_pangkat": "Nama Pangkat 09",
+      "gol_pppk": "G09",
+      "created_by": "user.id",
+      "created_at": "2026-06-23 23:20:52"
+    },
+    {
+      "id": "e7e27abe-67dc-4ef6-8e07-0d8eaae20fd3",
+      "kode": "03",
+      "nama": "N03",
+      "nama_pangkat": "Nama Pangkat 03",
+      "gol_pppk": "G03",
+      "created_by": "user.id",
+      "created_at": "2026-06-23 23:20:10"
+    },
+    {
+      "id": "eff58a1d-db98-491b-b42d-f963456364c4",
+      "kode": "01",
+      "nama": "N01",
+      "nama_pangkat": "Nama Pangkat 01",
+      "gol_pppk": "G01",
+      "created_by": "user.id",
+      "created_at": "2026-06-07 15:06:16"
+    },
+    {
+      "id": "f6b01fa2-07ce-48d8-94bb-388f879dc548",
+      "kode": "08",
+      "nama": "N08",
+      "nama_pangkat": "Nama Pangkat 08",
+      "gol_pppk": "G08",
+      "created_by": "user.id",
+      "created_at": "2026-06-23 23:20:46"
+    }
+  ],
+  "ref_jns_pegawai": [
+    {
+      "id": "95e08eae-49f7-4f0d-b847-2afb0a9c54c3",
+      "kode": "2",
+      "nama": "Yaah",
+      "created_by": "user.id",
+      "created_at": "2026-07-15 20:42:33"
+    }
+  ],
+  "ref_rumpun_pendidikan": [
+    {
+      "id": "af64011d-22ae-48c1-a9d3-9ca2d15a31b7",
+      "kode": "01",
+      "nama": "Rumpun Pendidikan 01",
+      "kode_cepat": "01",
+      "created_by": "user.id",
+      "created_at": "2026-06-06 21:12:17"
+    }
+  ],
+  "ref_jabatan_fungsional_umum": [
+    {
+      "id": "111db17f-c998-4acf-8fec-074d30cf0aef",
+      "kode": "01",
+      "nama": "Jabfung umum 01",
+      "kode_cepat": "01",
+      "status": 1,
+      "created_by": "user.id",
+      "created_at": "2026-06-01 15:37:18"
+    }
+  ],
+  "ref_kppn": [
+    {
+      "id": "671864c6-71d0-4520-9756-9d67645b4c2f",
+      "kode": "01",
+      "nama": "KPPN 01",
+      "created_by": "string",
+      "created_at": "2026-06-11 09:27:39"
+    }
+  ]
+}
