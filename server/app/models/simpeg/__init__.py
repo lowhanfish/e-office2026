@@ -32,3 +32,7 @@ from .master.models import (
     RefJnsLokasi,
     RefLokasi
 )
+
+from .riwayat.models import (
+    Biodata
+)
