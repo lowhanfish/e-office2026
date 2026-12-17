@@ -14,12 +14,13 @@ class CreateBiodata(BaseModel):
     agamaId : str
     jenisKelamin : str
     nik :str
+    jenisIdDokumenId : str
     nomorIdDocument : str
     statusHidup : str
 
 class ReadBiodata(CreateBiodata):
-    createdAt : datetime
-    createBy : str
+    created_at : datetime
+    created_by : str
 
 class ReadBiodataList(BaseModel):
     skip : int = 0
